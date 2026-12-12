@@ -1,4 +1,28 @@
 import subprocess, os, glob, shutil
+
+def publish(note=None):
+    """构建成功后：有源码改动就提交，并尝试推送到 GitHub（token 缺失或网络不通只警告）。"""
+    import datetime, sys
+    def git(*a):
+        return subprocess.run(["git"] + list(a), cwd=ROOT, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+    st = git("status", "--porcelain").stdout.strip()
+    if not st:
+        print("[git] 源码无改动，跳过提交")
+        return
+    git("add", "-A")
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    msg = note or ("构建版本 " + stamp)
+    c = git("commit", "-m", msg)
+    if c.returncode != 0:
+        print("[git] 提交失败:", (c.stderr or c.stdout).strip()[:400])
+        return
+    head = git("log", "-1", "--format=%h %s").stdout.strip()
+    print("[git] 已提交", head)
+    p = subprocess.run([sys.executable, os.path.join(ROOT, "push_github.py")],
+                       cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    tail = ((p.stdout or "") + (p.stderr or "")).strip().splitlines()
+    print("[git] 推送", "失败:" if p.returncode != 0 else "完成:", " / ".join(tail[-3:]) if tail else "")
 ROOT = r"D:\MITEbuildmod"
 MC = os.path.join(ROOT, "MITE-1.6.4-R196", ".minecraft")
 JAVAC = r"C:\Program Files\Java\jdk-17\bin\javac.exe"
@@ -32,3 +56,4 @@ if r.returncode == 0:
     dst = os.path.join(MC, "mods", "slashblade-0.1.0.jar")
     shutil.copyfile(jar_path, dst)
     print("installed ->", dst, os.path.getsize(dst))
+    publish()
