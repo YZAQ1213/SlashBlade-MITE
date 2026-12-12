@@ -218,7 +218,11 @@ public class ItemBlade extends ItemSword {
                     + " action=" + (dbgStack == null ? "null-stack" : dbgStack.getItemInUseAction(player))
                     + " itemCls=" + (dbgStack == null ? "-" : dbgStack.getItem().getClass().getName())
                     + " sameItem=" + (dbgStack != null && net.minecraft.Item.itemsList[dbgStack.itemID] == dbgStack.getItem())
-                    + " useDur=" + (dbgStack == null ? -1 : dbgStack.getMaxItemUseDuration()));
+                    + " useDur=" + (dbgStack == null ? -1 : dbgStack.getMaxItemUseDuration())
+                    + " isTool=" + (dbgStack != null && dbgStack.getItem() instanceof net.minecraft.ItemTool)
+                    + " itemDur=" + (dbgStack == null ? -1 : dbgStack.getItem().getMaxItemUseDuration(dbgStack))
+                    + " swordCls=" + (dbgStack == null ? "-" : dbgStack.getItem().getClass().getSuperclass().getName())
+                    + " toolDecl=" + (dbgStack == null ? "-" : net.minecraft.ItemTool.class.getProtectionDomain().getCodeSource()));
             if (can) {
                 player.setHeldItemInUse();
             }
