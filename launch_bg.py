@@ -39,7 +39,8 @@ for k, v in {
     args = args.replace(k, v)
 import os as _os
 _extra = _os.environ["SB_JVMARG"].split() if _os.environ.get("SB_JVMARG") else []
-cmd = [JAVA, "-Xmx2G"] + _extra + ["-Djava.library.path=" + native_dir, "-cp", ";".join(cp), ver["mainClass"]] + args.split() + ["--assetIndex", "legacy"]
+_xmx = _os.environ.get("MC_XMX", "1280M")
+cmd = [JAVA, "-Xmx" + _xmx, "-Xms256M", "-XX:MaxMetaspaceSize=256M", "-XX:ReservedCodeCacheSize=128M", "-XX:G1PeriodicGCInterval=60000"] + _extra + ["-Djava.library.path=" + native_dir, "-cp", ";".join(cp), ver["mainClass"]] + args.split() + ["--assetIndex", "legacy"]
 logf = open(os.path.join(ROOT, "_launch_bg.log"), "w", encoding="utf-8", errors="replace")
 proc = subprocess.Popen(cmd, cwd=MC, stdout=logf, stderr=subprocess.STDOUT)
 open(os.path.join(ROOT, "_launch_bg.pid"), "w").write(str(proc.pid))
