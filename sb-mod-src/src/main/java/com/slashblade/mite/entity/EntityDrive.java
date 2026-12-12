@@ -27,6 +27,7 @@ public class EntityDrive extends EntityLiving implements IAnimals {
     private static final int DW_ROLL = 21;
     private static final int DW_LIFE = 22;
     private static final int DW_DIMENSION = 23;
+    private static final int DW_COLOR = 24;
 
     private Entity thrower;
     private float attackLevel = 1.0F;
@@ -58,6 +59,32 @@ public class EntityDrive extends EntityLiving implements IAnimals {
         return drive;
     }
 
+    /**
+     * 从任意位置、任意朝向生成一道剑气（SA 用：円刃的环形、衰破的天降、次元裂隙等）。
+     */
+    public static EntityDrive spawnAt(World world, EntityLivingBase thrower,
+                                      double x, double y, double z,
+                                      float yaw, float pitch, float damage,
+                                      boolean multiHit, float roll, float speed, int life, int color) {
+        EntityDrive drive = new EntityDrive(world);
+        drive.thrower = thrower;
+        drive.attackLevel = damage;
+        drive.setMultiHit(multiHit);
+        drive.setRoll(roll);
+        drive.setLifeTime(life);
+        drive.setColor(color);
+        drive.setLocationAndAngles(x, y, z, yaw, pitch);
+        drive.setDriveVector(speed);
+        if (speed != 0.0F) {
+            drive.setPosition(drive.posX + drive.motionX, drive.posY + drive.motionY, drive.posZ + drive.motionZ);
+        }
+        if (thrower != null) {
+            drive.alreadyHit.add(thrower);
+        }
+        world.spawnEntityInWorld(drive);
+        return drive;
+    }
+
     @Override
     protected void entityInit() {
         super.entityInit();
@@ -65,6 +92,7 @@ public class EntityDrive extends EntityLiving implements IAnimals {
         this.dataWatcher.addObject(DW_ROLL, Float.valueOf(90.0F));
         this.dataWatcher.addObject(DW_LIFE, Integer.valueOf(20));
         this.dataWatcher.addObject(DW_DIMENSION, Byte.valueOf((byte) 0));
+        this.dataWatcher.addObject(DW_COLOR, Integer.valueOf(0x3333FF));
     }
 
     public void setDriveVector(float speed) {
@@ -109,6 +137,14 @@ public class EntityDrive extends EntityLiving implements IAnimals {
 
     public void setSlashDimension(boolean value) {
         this.dataWatcher.updateObject(DW_DIMENSION, Byte.valueOf((byte) (value ? 1 : 0)));
+    }
+
+    public int getColor() {
+        return this.dataWatcher.getWatchableObjectInt(DW_COLOR);
+    }
+
+    public void setColor(int rgb) {
+        this.dataWatcher.updateObject(DW_COLOR, Integer.valueOf(rgb));
     }
 
     @Override
@@ -185,6 +221,7 @@ public class EntityDrive extends EntityLiving implements IAnimals {
         this.setRoll(tag.getFloat("roll"));
         this.setLifeTime(tag.getInteger("life"));
         this.setSlashDimension(tag.getBoolean("dimension"));
+        this.setColor(tag.getInteger("color"));
     }
 
     @Override
@@ -193,6 +230,7 @@ public class EntityDrive extends EntityLiving implements IAnimals {
         tag.setFloat("roll", this.getRoll());
         tag.setInteger("life", this.getLifeTime());
         tag.setBoolean("dimension", this.isSlashDimension());
+        tag.setInteger("color", this.getColor());
     }
 
     @Override

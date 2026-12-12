@@ -118,11 +118,36 @@ public class SlashBladeRegistry {
         BLADES[29].setBenchOverride(Material.ancient_metal); // 名刀「金刚」露台（钻石不进工作台等级表）
         BLADES[30].setBenchOverride(Material.iron);          // 宝刀「山吹」露台（金比铁软，门槛抬到铁）
 
+        // 默认 SA：照抄 1.7.10 named/*.java 的 getSpecialAttackType（0 次元斩）
+        BLADES[6].setDefaultSpecialAttack(1);   // 木刀「铁刀木」     幻影刃
+        BLADES[7].setDefaultSpecialAttack(1);   // 刚剑「胴田貫」     幻影刃
+        BLADES[8].setDefaultSpecialAttack(1);   // 锈刀              幻影刃
+        BLADES[9].setDefaultSpecialAttack(1);   // 无鞘的锈刀         幻影刃
+        BLADES[11].setDefaultSpecialAttack(2);  // 鄂门（锈）         波刀龙胆
+        BLADES[12].setDefaultSpecialAttack(2);  // 鄂门              波刀龙胆
+        BLADES[13].setDefaultSpecialAttack(2);  // 鄂门（封印）       波刀龙胆
+        BLADES[14].setDefaultSpecialAttack(3);  // 结月刀「付丧」     居合斩
+        BLADES[15].setDefaultSpecialAttack(1);  // 「千鹤」村正       幻影刃
+        BLADES[16].setDefaultSpecialAttack(6);  // 枯石大刀          急襲幻影剣-衰破
+        BLADES[17].setDefaultSpecialAttack(7);  // 散华              終焉桜
+        BLADES[19].setDefaultSpecialAttack(4);  // 狐月刀「黑狐」     平突（白狐是 0 次元斩）
+        BLADES[20].setDefaultSpecialAttack(4);  // 夜叉              平突
+        BLADES[21].setDefaultSpecialAttack(5);  // 「夜叉」鬼哭       円刃
+        BLADES[22].setDefaultSpecialAttack(2);  // 大蛇鄂门（锈）     波刀龙胆
+        BLADES[23].setDefaultSpecialAttack(2);  // 大蛇鄂门          波刀龙胆
+        BLADES[24].setDefaultSpecialAttack(0);  // 魔剑「阎魔刀」     次元斩
+        BLADES[32].setDefaultSpecialAttack(8);  // 无上快刀[振金]     最大赌博（原版无对应，取 8）
+
         scabbard = simple(event, "scabbard", "slashblade_scabbard", 1, "鞘");
         proudSoul = simple(event, "proudsoul", "slashblade_proudsoul", 64, "耀魂碎片");
         tinyBladeSoul = simple(event, "tinyps", "slashblade_tiny_bladesoul", 64, "破碎的耀魂");
         ingotBladeSoul = simple(event, "ingot_bladesoul", "slashblade_ingot_bladesoul", 64, "耀魂铁锭");
-        sphereBladeSoul = simple(event, "sphere_bladesoul", "slashblade_sphere_bladesoul", 64, "耀魂宝珠");
+        ItemBladeSoulSphere sphere = new ItemBladeSoulSphere(nextId++);
+        sphere.setUnlocalizedName("slashblade_sphere_bladesoul");
+        sphere.setMaxStackSize(64);
+        event.register(SlashBladeMiteMod.MOD_ID, "slashblade:sphere_bladesoul", "slashblade_sphere_bladesoul", sphere);
+        sphere.setCreativeTab(tab);
+        sphereBladeSoul = sphere;
         crystalBladeSoul = simple(event, "crystal_bladesoul", "slashblade_crystal_bladesoul", 64, "耀魂结晶");
         octahedronBladeSoul = simple(event, "octahedron_bladesoul", "slashblade_octahedron_bladesoul", 16, "耀偏方三八面体");
 

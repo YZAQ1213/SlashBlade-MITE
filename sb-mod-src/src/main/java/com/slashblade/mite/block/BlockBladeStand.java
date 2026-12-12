@@ -4,6 +4,8 @@ import com.slashblade.mite.BladeSoul;
 import com.slashblade.mite.BladeSwordType;
 import com.slashblade.mite.ItemBlade;
 import com.slashblade.mite.SlashBladeMiteMod;
+import com.slashblade.mite.SlashBladeRegistry;
+import com.slashblade.mite.sa.SpecialAttacks;
 
 import net.minecraft.Block;
 import net.minecraft.BlockConstants;
@@ -78,6 +80,28 @@ public class BlockBladeStand extends Block implements ITileEntityProvider {
         }
         ItemStack held = player.getHeldItemStack();
         ItemStack stored = stand.getBladeStack();
+
+        // 手持「技能宝珠」（带 SA 标记的耀魂宝珠）：把台上的刀的 SA 改成这颗珠子记录的技能
+        // （1.7.10 是拿宝珠左键刀挂台，这里统一成右键）。
+        if (held != null && held.getItem() == SlashBladeRegistry.sphereBladeSoul
+                && SpecialAttacks.idOf(held) >= 0) {
+            if (stored == null) {
+                return true;
+            }
+            int saId = SpecialAttacks.idOf(held);
+            ItemStack blade = stored.copy();
+            SpecialAttacks.setId(blade, saId);
+            stand.setBladeStack(blade);
+            stand.markBlockForUpdate();
+            if (held.stackSize > 1) {
+                held.stackSize -= 1;
+            } else {
+                player.setHeldItemStack(null);
+            }
+            world.playSoundAtEntity(player, "random.orb", 0.6F, 1.4F);
+            SlashBladeMiteMod.LOGGER.info("[slashblade] 技能宝珠写入 SA={} ({})", saId, SpecialAttacks.nameOf(saId));
+            return true;
+        }
 
         // 手持耀魂：喂给台上的刀。无附魔耀魂补 ProudSoul，带附魔耀魂把附魔转进刀里
         // （1.7.10 ItemSWaeponMaterial.onLeftClickEntity :346-409 的等价物）。

@@ -76,12 +76,21 @@ public class RenderDrive extends Render {
         GL11.glRotatef(fYaw, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(-fPitch, 1.0F, 0.0F, 0.0F);
         GL11.glRotatef(drive.getRoll(), 0.0F, 0.0F, 1.0F);
-        GL11.glScalef(0.25F, 1.0F, 1.0F);
+        // 次元裂隙比普通剑气更宽，好让玩家看出"空间被划开"。
+        if (drive.isSlashDimension()) {
+            GL11.glScalef(0.75F, 1.35F, 1.0F);
+        } else {
+            GL11.glScalef(0.25F, 1.0F, 1.0F);
+        }
 
         Tessellator tess = Tessellator.instance;
         tess.startDrawingQuads();
         tess.setBrightness(0xF000F0);
-        tess.setColorRGBA_F(0.2F, 0.2F, 1.0F, alpha);
+        int rgb = drive.getColor();
+        float red = (float) ((rgb >> 16) & 0xFF) / 255.0F;
+        float green = (float) ((rgb >> 8) & 0xFF) / 255.0F;
+        float blue = (float) (rgb & 0xFF) / 255.0F;
+        tess.setColorRGBA_F(red, green, blue, alpha);
         for (int face = 0; face < N_VEC_POS.length; ++face) {
             int[] indices = N_VEC_POS[face];
             for (int k = 0; k < indices.length; ++k) {

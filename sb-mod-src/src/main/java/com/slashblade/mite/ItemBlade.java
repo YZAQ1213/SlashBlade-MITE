@@ -22,6 +22,9 @@ import net.minecraft.NBTTagCompound;
 import net.minecraft.Slot;
 import net.minecraft.World;
 
+import com.slashblade.mite.sa.SABridge;
+import com.slashblade.mite.sa.SpecialAttacks;
+
 /**
  * 一把拔刀剑。
  *
@@ -47,6 +50,9 @@ public class ItemBlade extends ItemSword {
     private Material benchOverride;
     /** 刀本体材质，决定触及阶梯（木 3 → 铁 4 → 艾德曼 6）。 */
     private final Material bladeMaterial;
+
+    /** 默认 SA（1.7.10 named/*.java 里每把刀自带的那一个），可被耀魂宝珠的 NBT 覆盖。 */
+    private int defaultSpecialAttack = 0;
 
     /** 手持时用的刀身长条贴图（在 assets/slashblade/textures/items/model/ 下）。 */
     private final String modelTexture;
@@ -179,10 +185,62 @@ public class ItemBlade extends ItemSword {
         return 0;
     }
 
-    /** 右键：走原版连招（Saya1→Saya2→Battou / 空中 AerialRave 系）。 */
+    public ItemBlade setDefaultSpecialAttack(int id) {
+        this.defaultSpecialAttack = Math.max(0, Math.min(SpecialAttacks.size() - 1, id));
+        return this;
+    }
+
+    public int getDefaultSpecialAttack() {
+        return this.defaultSpecialAttack;
+    }
+
+    /** 这把刀实际使用的 SA：耀魂宝珠写进 NBT 的优先，否则用刀自带的默认值。 */
+    public int getSpecialAttackId(ItemStack stack) {
+        int id = SpecialAttacks.idOf(stack);
+        return id >= 0 ? id : this.defaultSpecialAttack;
+    }
+
+    /**
+     * 右键：先打一套原版连招（Saya1→Saya2→Battou / 空中 AerialRave 系），
+     * 同时进入「蓄力」状态 —— 1.7.10 的 SA 是按住右键蓄力、松手时发动。
+     *
+     * <p>只有客户端 {@code setHeldItemInUse()}：服务端若也进这个状态，
+     * {@code Damage.applyTargetDefenseModifiers} 会把它当成永久格挡，所有伤害减半。
+     */
     @Override
     public boolean onItemRightClick(EntityPlayer player, float partialTick, boolean ctrlIsDown) {
-        return BladeCombo.rightClick(player);
+        boolean result = BladeCombo.rightClick(player);
+        if (player.worldObj.isRemote && this.canUseSpecialAttack(player.getHeldItemStack(), player)) {
+            player.setHeldItemInUse();
+        }
+        return result;
+    }
+
+    /**
+     * 松手：1.7.10 {@code ItemSlashBlade.onPlayerStoppedUsing} 的等价物。
+     * 蓄力 16 tick 起步（19 tick 以内算 just，伤害更高），然后请求服务端放技能。
+     *
+     * <p>服务端收不到这个回调（MITE 客户端停止使用时不发包），所以这里只登记请求，
+     * 真正的执行在服务端 {@link #onUpdate} 里由 {@link SABridge#drainServer} 完成。
+     */
+    @Override
+    public void onPlayerStoppedUsing(ItemStack stack, World world, EntityPlayer player, int useCount) {
+        int charge = stack.getMaxItemUseDuration() - useCount;
+        if (charge <= 15 || !this.canUseSpecialAttack(stack, player)) {
+            return;
+        }
+        if (world.isRemote) {
+            SABridge.request(player, this.getSpecialAttackId(stack), charge < 19);
+        }
+    }
+
+    /** 发光（印）的刀才能放 SA；创造模式放宽，方便试招。 */
+    private boolean canUseSpecialAttack(ItemStack stack, EntityPlayer player) {
+        if (stack == null || BladeSwordType.of(stack).contains(BladeSwordType.Broken)
+                || BladeSwordType.of(stack).contains(BladeSwordType.Sealed)) {
+            return false;
+        }
+        return BladeSwordType.of(stack).contains(BladeSwordType.Enchanted) || player.inCreativeMode();
     }
 
     /** 每 tick 检查招式是否超时，超时接收刀（对应 1.6.2 的自动复位）。 */
@@ -194,6 +252,9 @@ public class ItemBlade extends ItemSword {
         EntityPlayer player = (EntityPlayer) entity;
         if (isHeld) {
             BladeCombo.tick(stack, world, player);
+            if (!world.isRemote) {
+                SABridge.drainServer(stack, player, this.defaultSpecialAttack);
+            }
         }
         // 妖刀自修是“放在快捷栏里就生效”，不要求拿在手上（1.7.10 :1698-1755）
         if (!world.isRemote && 0 <= slot && slot < 9) {
@@ -449,6 +510,7 @@ public class ItemBlade extends ItemSword {
         if (0 < refine) {
             info.add("Refine : " + refine);
         }
+        info.add(EnumChatFormatting.GRAY + "SA : " + SpecialAttacks.nameOf(this.getSpecialAttackId(stack)));
     }
 
     @Override
