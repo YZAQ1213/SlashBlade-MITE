@@ -1,7 +1,9 @@
 package com.slashblade.mite.mixin;
 
 import com.slashblade.mite.client.RenderDrive;
+import com.slashblade.mite.client.RenderStuckBlade;
 import com.slashblade.mite.entity.EntityDrive;
+import com.slashblade.mite.entity.EntityStuckBlade;
 
 import net.minecraft.Entity;
 import net.minecraft.Render;
@@ -25,12 +27,19 @@ public class RenderManagerMixin {
     @Unique
     private static final RenderDrive slashblade$driveRenderer = new RenderDrive();
 
+    @Unique
+    private static final RenderStuckBlade slashblade$stuckBladeRenderer = new RenderStuckBlade();
+
     @Inject(method = "getEntityRenderObject", at = @At("HEAD"), cancellable = true)
     private void slashblade$driveRenderObject(Entity entity, CallbackInfoReturnable<Render> cir) {
-        if (!(entity instanceof EntityDrive)) {
+        if (entity instanceof EntityDrive) {
+            slashblade$driveRenderer.setRenderManager((RenderManager) (Object) this);
+            cir.setReturnValue(slashblade$driveRenderer);
             return;
         }
-        slashblade$driveRenderer.setRenderManager((RenderManager) (Object) this);
-        cir.setReturnValue(slashblade$driveRenderer);
+        if (entity instanceof EntityStuckBlade) {
+            slashblade$stuckBladeRenderer.setRenderManager((RenderManager) (Object) this);
+            cir.setReturnValue(slashblade$stuckBladeRenderer);
+        }
     }
 }

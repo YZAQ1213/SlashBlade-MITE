@@ -18,6 +18,10 @@ fixmod-src/build/
 _*
 *.log
 *.png
+# 但模组自身的美术资源必须入库（118 个贴图/图标）
+!sb-mod-src/src/main/resources/**/*.png
+!mod-src/src/main/resources/**/*.png
+!fixmod-src/src/main/resources/**/*.png
 # 第三方备份
 backup/
 *.bundle

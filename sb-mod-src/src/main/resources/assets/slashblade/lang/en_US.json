@@ -41,5 +41,6 @@
   "item.slashblade_octahedron_bladesoul.name": "BladeSoulOctahedron",
   "item.slashblade_blade_vibranium.name": "Supreme Blade [Vibranium]",
   "tile.blade_stand_flat.name": "Blade Stand (flat)",
-  "tile.blade_stand_upright.name": "Blade Stand (wall)"
+  "tile.blade_stand_upright.name": "Blade Stand (wall)",
+  "entity.slashblade:stuck_blade.name": "Blade"
 }

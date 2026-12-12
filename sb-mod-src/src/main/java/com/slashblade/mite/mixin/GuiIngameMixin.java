@@ -2,6 +2,7 @@ package com.slashblade.mite.mixin;
 
 import com.slashblade.mite.BladeSoul;
 import com.slashblade.mite.BladeSwordType;
+import com.slashblade.mite.ItemBlade;
 import com.slashblade.mite.SlashBladeMiteMod;
 import com.slashblade.mite.SlashBladeRegistry;
 import com.slashblade.mite.block.TileEntityBladeStand;
@@ -27,7 +28,6 @@ public class GuiIngameMixin {
     private static boolean slashblade$standDebugDone;
     /** 仅开发期用：-Dslashblade.debug.soul=1 时校验耀魂附魔池与转移规则。 */
     private static boolean slashblade$soulDebugDone;
-
     /** 不依赖世界/服务端，直接在客户端跑一遍纯逻辑自检。 */
     private static void slashblade$soulDebug() {
         if (System.getProperty("slashblade.debug.soul") == null || slashblade$soulDebugDone) {

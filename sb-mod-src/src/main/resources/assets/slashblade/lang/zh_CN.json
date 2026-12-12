@@ -41,5 +41,6 @@
   "item.slashblade_octahedron_bladesoul.name": "耀偏方三八面体",
   "item.slashblade_blade_vibranium.name": "§b无上快刀[振金]§f",
   "tile.blade_stand_flat.name": "横置刀挂台",
-  "tile.blade_stand_upright.name": "竖置刀挂台"
+  "tile.blade_stand_upright.name": "竖置刀挂台",
+  "entity.slashblade:stuck_blade.name": "拔刀剑"
 }

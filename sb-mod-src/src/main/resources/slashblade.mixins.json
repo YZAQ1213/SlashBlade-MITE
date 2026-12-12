@@ -6,6 +6,7 @@
   "target": "DEFAULT",
   "mixins": [
     "CraftingManagerMixin",
+    "EntityItemMixin",
     "EntityPlayerAttackMixin",
     "GuiIngameMixin",
     "GuiRepairMixin",

@@ -5,7 +5,9 @@ import com.slashblade.mite.block.BlockBladeStand;
 import com.slashblade.mite.block.TileEntityBladeStand;
 import com.slashblade.mite.client.BladeStandRenderer;
 import com.slashblade.mite.client.RenderDrive;
+import com.slashblade.mite.client.RenderStuckBlade;
 import com.slashblade.mite.entity.EntityDrive;
+import com.slashblade.mite.entity.EntityStuckBlade;
 import net.minecraft.Block;
 import net.minecraft.CreativeTabs;
 import net.minecraft.Item;
@@ -170,11 +172,13 @@ public class SlashBladeRegistry {
     @Subscribe
     public void onEntityRegister(EntityRegisterEvent event) {
         event.register(EntityDrive.class, SlashBladeMiteMod.MOD_ID, "drive", 1201);
+        event.register(EntityStuckBlade.class, SlashBladeMiteMod.MOD_ID, "stuck_blade", 1202);
     }
 
     @Subscribe
     public void onEntityRendererRegister(EntityRendererRegistryEvent event) {
         event.register(EntityDrive.class, new RenderDrive());
+        event.register(EntityStuckBlade.class, new RenderStuckBlade());
     }
 
     /** 方块 id 与物品 id 在 MITE 里是同一套号段（ItemBlock.itemID == blockID），两边都要空。 */

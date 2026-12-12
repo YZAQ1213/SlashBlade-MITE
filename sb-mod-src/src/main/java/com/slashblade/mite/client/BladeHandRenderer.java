@@ -147,6 +147,31 @@ public final class BladeHandRenderer {
         restore();
     }
 
+    /** 插地掉落物用：只画刀身（坐标仍是模型自身坐标系）。 */
+    public static void renderBladeOnly(ItemBlade item, float lightX, float lightY) {
+        if (item == null) {
+            return;
+        }
+        setup(lightX, lightY);
+        drawBlade(item);
+        restore();
+    }
+
+    /** 插地掉落物用：只画刀鞘（无鞘的刀自动跳过）。 */
+    public static void renderSheathOnly(ItemBlade item, float lightX, float lightY) {
+        if (item == null) {
+            return;
+        }
+        setup(lightX, lightY);
+        drawSheath(item);
+        restore();
+    }
+
+    /** 断刃（折断的刀）用 blade_damaged 模型。 */
+    public static boolean isBrokenBlade(ItemBlade item) {
+        return isBroken(item);
+    }
+
     /**
      * 原版 progress 映射（1.7.10 :894-922）。
      */
