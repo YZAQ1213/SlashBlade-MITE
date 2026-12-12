@@ -212,8 +212,13 @@ public class ItemBlade extends ItemSword {
         boolean result = BladeCombo.rightClick(player);
         if (player.worldObj.isRemote) {
             boolean can = this.canUseSpecialAttack(player.getHeldItemStack(), player);
+            ItemStack dbgStack = player.getHeldItemStack();
             System.out.println("[slashblade] DEBUG rmb client canUse=" + can
-                    + " creative=" + player.inCreativeMode() + " stack=" + player.getHeldItemStack());
+                    + " creative=" + player.inCreativeMode() + " stack=" + dbgStack
+                    + " action=" + (dbgStack == null ? "null-stack" : dbgStack.getItemInUseAction(player))
+                    + " itemCls=" + (dbgStack == null ? "-" : dbgStack.getItem().getClass().getName())
+                    + " sameItem=" + (dbgStack != null && net.minecraft.Item.itemsList[dbgStack.itemID] == dbgStack.getItem())
+                    + " useDur=" + (dbgStack == null ? -1 : dbgStack.getMaxItemUseDuration()));
             if (can) {
                 player.setHeldItemInUse();
             }
