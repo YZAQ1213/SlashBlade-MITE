@@ -22,6 +22,8 @@ _*
 !sb-mod-src/src/main/resources/**/*.png
 !mod-src/src/main/resources/**/*.png
 !fixmod-src/src/main/resources/**/*.png
+# 推送凭据
+.github_token
 # 第三方备份
 backup/
 *.bundle
