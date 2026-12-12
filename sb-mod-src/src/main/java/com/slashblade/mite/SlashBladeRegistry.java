@@ -145,9 +145,10 @@ public class SlashBladeRegistry {
         ItemBladeSoulSphere sphere = new ItemBladeSoulSphere(nextId++);
         sphere.setUnlocalizedName("slashblade_sphere_bladesoul");
         sphere.setMaxStackSize(64);
+        // 先赋静态字段再注册：EMI 的 reload 线程会在注册后立刻遍历 getSubItems
+        sphereBladeSoul = sphere;
         event.register(SlashBladeMiteMod.MOD_ID, "slashblade:sphere_bladesoul", "slashblade_sphere_bladesoul", sphere);
         sphere.setCreativeTab(tab);
-        sphereBladeSoul = sphere;
         crystalBladeSoul = simple(event, "crystal_bladesoul", "slashblade_crystal_bladesoul", 64, "耀魂结晶");
         octahedronBladeSoul = simple(event, "octahedron_bladesoul", "slashblade_octahedron_bladesoul", 16, "耀偏方三八面体");
 

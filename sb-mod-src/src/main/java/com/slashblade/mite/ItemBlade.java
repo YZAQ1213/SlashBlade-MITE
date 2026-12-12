@@ -210,8 +210,13 @@ public class ItemBlade extends ItemSword {
     @Override
     public boolean onItemRightClick(EntityPlayer player, float partialTick, boolean ctrlIsDown) {
         boolean result = BladeCombo.rightClick(player);
-        if (player.worldObj.isRemote && this.canUseSpecialAttack(player.getHeldItemStack(), player)) {
-            player.setHeldItemInUse();
+        if (player.worldObj.isRemote) {
+            boolean can = this.canUseSpecialAttack(player.getHeldItemStack(), player);
+            System.out.println("[slashblade] DEBUG rmb client canUse=" + can
+                    + " creative=" + player.inCreativeMode() + " stack=" + player.getHeldItemStack());
+            if (can) {
+                player.setHeldItemInUse();
+            }
         }
         return result;
     }
@@ -226,6 +231,8 @@ public class ItemBlade extends ItemSword {
     @Override
     public void onPlayerStoppedUsing(ItemStack stack, World world, EntityPlayer player, int useCount) {
         int charge = stack.getMaxItemUseDuration() - useCount;
+        System.out.println("[slashblade] DEBUG stoppedUsing charge=" + charge + " remote=" + world.isRemote
+                + " canUse=" + this.canUseSpecialAttack(stack, player));
         if (charge <= 15 || !this.canUseSpecialAttack(stack, player)) {
             return;
         }

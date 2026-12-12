@@ -22,9 +22,14 @@ public class ItemBladeSoulSphere extends ItemBladeMaterial {
         super(itemId, "slashblade:sphere_bladesoul");
     }
 
-    /** 创造出「带 SA 的球」：和普通球是同一个物品，只靠 NBT 区分。 */
-    public static ItemStack saSphere(int saId) {
-        ItemStack stack = new ItemStack(SlashBladeRegistry.sphereBladeSoul, 1);
+    /**
+     * 创造出「带 SA 的球」：和普通球是同一个物品，只靠 NBT 区分。
+     *
+     * <p>用实例而不是 {@code SlashBladeRegistry.sphereBladeSoul} —— EMI 会在注册刚结束时
+     * 从另一个线程调 getSubItems，那时静态字段还没赋值。
+     */
+    public ItemStack saSphere(int saId) {
+        ItemStack stack = new ItemStack(this, 1);
         SpecialAttacks.setId(stack, saId);
         return stack;
     }
@@ -38,7 +43,7 @@ public class ItemBladeSoulSphere extends ItemBladeMaterial {
         }
         // 每个 SA 一颗技能宝珠（1.7.10 在创造栏里就是这么铺的）
         for (int i = 0; i < SpecialAttacks.size(); i++) {
-            list.add(saSphere(i));
+            list.add(this.saSphere(i));
         }
     }
 
