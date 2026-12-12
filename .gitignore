@@ -1,0 +1,22 @@
+# Minecraft 客户端实例（386M，不入库）
+MITE-1.6.4-R196/
+*.zip
+*.jar
+# 反编译/参考源码
+_dec/
+_dec4/
+_sb17/
+_fmlx_dec/
+example-src/
+tools/
+SlashBlade_ui/
+# 运行产物与临时文件
+.dsh-pilot/
+sb-mod-src/build/
+mod-src/build/
+fixmod-src/build/
+_*
+*.log
+*.png
+# 第三方备份
+backup/

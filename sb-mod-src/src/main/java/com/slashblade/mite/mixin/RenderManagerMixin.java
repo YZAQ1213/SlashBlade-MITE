@@ -1,0 +1,36 @@
+package com.slashblade.mite.mixin;
+
+import com.slashblade.mite.client.RenderDrive;
+import com.slashblade.mite.entity.EntityDrive;
+
+import net.minecraft.Entity;
+import net.minecraft.Render;
+import net.minecraft.RenderManager;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * 实体的渲染器注册。
+ *
+ * FishModLoader 的 EntityRendererRegistryEvent 在 RenderManager 初始化时 post，但那个时机
+ * 早于本 mod 的 MITE 事件订阅（实测监听器没被回调，剑气不渲染），所以这里直接在
+ * RenderManager.getEntityRenderObject 里给出 RenderDrive，绕开初始化顺序问题。
+ */
+@Mixin(RenderManager.class)
+public class RenderManagerMixin {
+
+    @Unique
+    private static final RenderDrive slashblade$driveRenderer = new RenderDrive();
+
+    @Inject(method = "getEntityRenderObject", at = @At("HEAD"), cancellable = true)
+    private void slashblade$driveRenderObject(Entity entity, CallbackInfoReturnable<Render> cir) {
+        if (!(entity instanceof EntityDrive)) {
+            return;
+        }
+        slashblade$driveRenderer.setRenderManager((RenderManager) (Object) this);
+        cir.setReturnValue(slashblade$driveRenderer);
+    }
+}

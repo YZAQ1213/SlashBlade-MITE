@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "chuangsheng",
+  "version": "1.0.0",
+  "name": "创生之剑",
+  "description": "添加一把名为创生之剑的武器：耐久 6400000，攻击力 10000000，由两个钻石块和一个原木在铁工作台及以上合成。",
+  "authors": [
+    "MITEbuildmod"
+  ],
+  "contact": {
+    "homepage": "https://minecraftistooeasy.github.io/"
+  },
+  "license": "CC0-1.0",
+  "icon": "assets/chuangsheng/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.chuangsheng.ChuangShengMod"
+    ]
+  },
+  "mixins": [
+    "chuangsheng.mixins.json"
+  ],
+  "depends": {
+    "fishmodloader": ">=3.4.0",
+    "rusted_iron_core": ">=1.6.0",
+    "minecraft": "1.6.4-mite",
+    "java": ">=17"
+  }
+}

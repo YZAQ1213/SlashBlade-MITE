@@ -1,0 +1,327 @@
+package com.slashblade.mite.client;
+
+import com.slashblade.mite.BladeCombo;
+import com.slashblade.mite.BladeVisuals;
+import com.slashblade.mite.ItemBlade;
+
+import net.minecraft.EntityLivingBase;
+import net.minecraft.EntityPlayer;
+import net.minecraft.ItemStack;
+import net.minecraft.Minecraft;
+import net.minecraft.OpenGlHelper;
+import net.minecraft.ResourceLocation;
+import org.lwjgl.opengl.GL11;
+
+/**
+ * 用拔刀剑原版（Flammpfeil SlashBlade 1.6.2 / 1.7.10）的 blade.obj 模型渲染手持刀。
+ *
+ * 渲染结构逐行照抄 1.7.10 ItemRendererBaseWeapon.render（:894-1200）：
+ *   progress 取自 player.getSwingProgress()，再按招式做映射；
+ *   hipTransform 摆到左腰；
+ *   刀身用 comboTransform 挥出（残影 3 次，progress 递减、alpha = 0.5^n）；
+ *   刀鞘在刀身之后、同一 hip 矩阵里单独画一次 —— 所以鞘永远留在腰上。
+ * 招式本身来自 NBT（BladeCombo），不是计时器，和原版一致。
+ */
+public final class BladeHandRenderer {
+    /** 每把刀各自的模型（按 obj 文件名缓存）与贴图（按贴图相对路径缓存）。 */
+    private static final java.util.Map<String, ObjModel> MODELS = new java.util.HashMap<String, ObjModel>();
+    private static final java.util.Map<String, ResourceLocation> TEXTURES =
+            new java.util.HashMap<String, ResourceLocation>();
+    /** 只在新刀第一次渲染时打一行诊断日志。 */
+    private static String LAST_REPORTED;
+    /** 调试：-Dslashblade.demo=1 时循环播放招式（正常启动不会开启）。 */
+    private static final boolean DEMO = System.getProperty("slashblade.demo") != null;
+
+    private BladeHandRenderer() {
+    }
+
+    private static ObjModel model(String objName) {
+        ObjModel m = MODELS.get(objName);
+        if (m == null) {
+            m = ObjModel.load("/assets/slashblade/model/" + objName + ".obj");
+            if (m == null && !"blade".equals(objName)) {
+                m = ObjModel.load("/assets/slashblade/model/blade.obj");
+            }
+            MODELS.put(objName, m);
+        }
+        return m;
+    }
+
+    private static ResourceLocation texture(String texName) {
+        ResourceLocation rl = TEXTURES.get(texName);
+        if (rl == null) {
+            rl = new ResourceLocation("slashblade", "textures/model/" + texName + ".png");
+            TEXTURES.put(texName, rl);
+        }
+        return rl;
+    }
+
+    /**
+     * 光照必须自己接管：MC 用第二张纹理（lightmap）决定明暗，坐标是上一次绘制留下来的，
+     * 如果不清零就会随视角变化时亮时暗。
+     */
+    private static void setup(float lightX, float lightY) {
+        GL11.glPushMatrix();
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lightX, lightY);
+        GL11.glDisable(GL11.GL_CULL_FACE);
+        GL11.glEnable(GL11.GL_DEPTH_TEST);
+        GL11.glEnable(GL11.GL_ALPHA_TEST);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+    }
+
+    private static void restore() {
+        GL11.glPopAttrib();
+        GL11.glPopMatrix();
+    }
+
+    /** 原版腰部变换（1.7.10 :946-965），不含每部件的 0.095 缩放；原版没有额外滚转。 */
+    private static void hipTransform() {
+        GL11.glTranslatef(0.25F, 0.40F, -0.50F);
+        GL11.glScalef(0.075F, 0.075F, 0.075F);
+        GL11.glRotatef(60.0F, 1.0F, 0.0F, 0.0F);
+        GL11.glRotatef(-20.0F, 0.0F, 0.0F, 1.0F);
+        GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+        // 原版没有额外滚转
+    }
+
+    /** 原版每部件变换（1.7.10 :693-695 / :759-761）。 */
+    private static void partTransform() {
+        GL11.glScalef(0.095F, 0.095F, 0.095F);
+        GL11.glRotatef(-90.0F, 0.0F, 0.0F, 1.0F);
+    }
+
+    private static boolean isBroken(ItemBlade item) {
+        String name = item == null ? null : item.getBladeVisualName();
+        return name != null && name.endsWith("_broken");
+    }
+
+    private static boolean isNoScabbard(ItemBlade item) {
+        String name = item == null ? null : item.getBladeVisualName();
+        return name != null && name.endsWith("_naked");
+    }
+
+    private static void bindTexture(ItemBlade item) {
+        String name = item == null ? null : item.getBladeVisualName();
+        Minecraft.getMinecraft().getTextureManager().bindTexture(texture(BladeVisuals.texture(name)));
+    }
+
+    /** 只画刀身（折断的刀画 blade_damaged）。 */
+    private static void drawBlade(ItemBlade item) {
+        String name = item == null ? null : item.getBladeVisualName();
+        ObjModel m = model(BladeVisuals.obj(name));
+        if (m == null) {
+            return;
+        }
+        bindTexture(item);
+        m.renderPart(isBroken(item) ? "blade_damaged" : "blade");
+    }
+
+    /** 只画刀鞘（无鞘的刀不画）。 */
+    private static void drawSheath(ItemBlade item) {
+        String name = item == null ? null : item.getBladeVisualName();
+        ObjModel m = model(BladeVisuals.obj(name));
+        if (m == null || isNoScabbard(item)) {
+            return;
+        }
+        bindTexture(item);
+        m.renderPart("sheath");
+    }
+
+    /** 刀挂台 TESR 用：按模型自身坐标系、满亮度画一遍刀身 + 刀鞘。 */
+    public static void renderStaticBlade(ItemBlade item) {
+        if (item == null) {
+            return;
+        }
+        setup(240.0F, 240.0F);
+        drawBlade(item);
+        drawSheath(item);
+        restore();
+    }
+
+    /**
+     * 原版 progress 映射（1.7.10 :894-922）。
+     */
+    private static float progress(EntityLivingBase holder, BladeCombo.Seq combo, float partialTicks) {
+        float progress = holder == null ? 0.0F : holder.getSwingProgress(partialTicks);
+        if (combo != BladeCombo.Seq.None && holder != null && holder.swingProgress == 0.0F) {
+            progress = 1.0F;
+        }
+        progress *= 1.2F;
+        if (progress > 1.0F) {
+            progress = 1.0F;
+        }
+        if (combo == BladeCombo.Seq.Iai || combo == BladeCombo.Seq.SIai) {
+            progress = 1.0F - Math.abs(progress - 0.5F) * 2.0F;
+        } else if (combo == BladeCombo.Seq.HiraTuki) {
+            progress = 1.0F;
+        } else {
+            progress = 1.0F - (1.0F - progress) * (1.0F - progress);
+        }
+        return progress;
+    }
+
+    /**
+     * 原版招式增量（1.7.10 :987-1084）。必须在 hipTransform 之后调用。
+     */
+    private static void comboTransform(BladeCombo.Seq combo, float progress) {
+        if (combo == BladeCombo.Seq.None) {
+            return;
+        }
+        float xoffset = 10.0F;
+        float yoffset = 8.0F;
+        float tmp = progress;
+        if (combo.swingAmplitude < 0.0F) {
+            progress = 1.0F - progress;
+        }
+        if (combo == BladeCombo.Seq.HiraTuki) {
+            GL11.glTranslatef(0.0F, 0.0F, -26.0F);
+        }
+        if (combo == BladeCombo.Seq.Kiriorosi) {
+            GL11.glRotatef(20.0F, -1.0F, 0.0F, 0.0F);
+            GL11.glRotatef(-30.0F, 0.0F, 0.0F, -1.0F);
+            GL11.glTranslatef(0.0F, 0.0F, -8.0F);
+            GL11.glRotatef(90.0F - combo.swingDirection, 0.0F, -1.0F, 0.0F);
+            GL11.glRotatef((1.0F - progress) * -90.0F, 0.0F, 0.0F, -1.0F);
+            GL11.glTranslatef(0.0F, (1.0F - progress) * -5.0F, 0.0F);
+            GL11.glTranslatef((1.0F - progress) * 10.0F, 0.0F, 0.0F);
+            GL11.glTranslatef(-xoffset, 0.0F, 0.0F);
+            GL11.glTranslatef(0.0F, -yoffset, 0.0F);
+            progress = 1.0F;
+            GL11.glRotatef(progress * Math.abs(combo.swingAmplitude), 0.0F, 0.0F, -1.0F);
+            GL11.glTranslatef(0.0F, yoffset, 0.0F);
+            GL11.glTranslatef(xoffset, 0.0F, 0.0F);
+            GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+        } else if (combo.swingDirection < 0.0F) {
+            GL11.glRotatef(20.0F, -1.0F, 0.0F, 0.0F);
+            GL11.glRotatef(-30.0F, 0.0F, 0.0F, -1.0F);
+            GL11.glTranslatef(0.0F, 0.0F, -12.0F);
+            GL11.glRotatef(90.0F + combo.swingDirection, 0.0F, -1.0F, 0.0F);
+            GL11.glRotatef((1.0F - progress) * -(180.0F + 60.0F), 0.0F, 0.0F, -1.0F);
+            GL11.glTranslatef(-xoffset, 0.0F, 0.0F);
+            GL11.glTranslatef(0.0F, -yoffset, 0.0F);
+            GL11.glRotatef(progress * Math.abs(combo.swingAmplitude), 0.0F, 0.0F, -1.0F);
+            GL11.glTranslatef(0.0F, yoffset, 0.0F);
+            GL11.glTranslatef(xoffset, 0.0F, 0.0F);
+        } else {
+            GL11.glRotatef(progress * 20.0F, -1.0F, 0.0F, 0.0F);
+            GL11.glRotatef(progress * -30.0F, 0.0F, 0.0F, -1.0F);
+            GL11.glRotatef(progress * (90.0F - combo.swingDirection), 0.0F, -1.0F, 0.0F);
+            GL11.glTranslatef(-xoffset, 0.0F, 0.0F);
+            GL11.glTranslatef(0.0F, -yoffset, 0.0F);
+            GL11.glRotatef(progress * Math.abs(combo.swingAmplitude), 0.0F, 0.0F, -1.0F);
+            GL11.glTranslatef(0.0F, yoffset, 0.0F);
+            GL11.glTranslatef(xoffset, 0.0F, 0.0F);
+        }
+        progress = tmp;
+    }
+
+    /**
+     * 在 hip 矩阵里画刀：有招式就“刀身挥出（带残影）+ 刀鞘留腰”，没有就整把收在鞘里。
+     */
+    private static void drawWithCombo(ItemBlade item, ItemStack stack, EntityLivingBase holder, float partialTicks) {
+        if (DEMO) {
+            BladeCombo.demo(stack, holder);
+        }
+        BladeCombo.Seq combo = BladeCombo.getCombo(stack);
+        if (combo == BladeCombo.Seq.None) {
+            GL11.glPushMatrix();
+            partTransform();
+            drawBlade(item);
+            GL11.glPopMatrix();
+            GL11.glPushMatrix();
+            partTransform();
+            drawSheath(item);
+            GL11.glPopMatrix();
+            return;
+        }
+        float progress = progress(holder, combo, partialTicks);
+        float progressTmp = progress;
+        for (int blur = 0; blur < 3; blur++) {
+            if ((progressTmp == 1.0F || combo.useScabbard) && blur != 0) {
+                break;
+            }
+            if (blur > 0) {
+                progress *= 0.8F;
+            }
+            GL11.glPushMatrix();
+            comboTransform(combo, progress);
+            partTransform();
+            if (blur > 0) {
+                GL11.glColor4f(1.0F, 1.0F, 1.0F, (float) Math.pow(0.5, blur));
+            }
+            drawBlade(item);
+            if (blur > 0) {
+                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            }
+            GL11.glPopMatrix();
+        }
+        // 刀鞘始终留在腰上（原版在刀身循环之后单独画一次）
+        GL11.glPushMatrix();
+        partTransform();
+        drawSheath(item);
+        GL11.glPopMatrix();
+    }
+
+    /** 第三人称：在玩家实体模型空间里画腰间的刀。 */
+    public static void renderOnBody(ItemStack stack, EntityLivingBase entity, float partialTicks) {
+        if (stack == null || !(stack.getItem() instanceof ItemBlade)) {
+            return;
+        }
+        ItemBlade item = (ItemBlade) stack.getItem();
+        report(item, false);
+        int packed = entity.getBrightnessForRender(partialTicks);
+        if (entity.isBurning()) {
+            packed = 15728880;
+        }
+        setup((float) (packed % 65536), (float) (packed / 65536));
+        hipTransform();
+        drawWithCombo(item, stack, entity, partialTicks);
+        restore();
+    }
+
+    /** 第一人称：原版把同一套模型放到摄像机空间，看到的就是腰间的刀鞘。 */
+    public static void renderFirstPerson(float partialTicks) {
+        Minecraft mc = Minecraft.getMinecraft();
+        EntityPlayer player = mc.thePlayer;
+        if (player == null) {
+            return;
+        }
+        ItemStack held = player.getHeldItemStack();
+        if (held == null || !(held.getItem() instanceof ItemBlade)) {
+            return;
+        }
+        ItemBlade item = (ItemBlade) held.getItem();
+        report(item, true);
+        // 第一人称与 vanilla 手部一致：满亮度（240,240 是 lightmap 的最大坐标）
+        setup(240.0F, 240.0F);
+        // 照抄 MITE 移植版 slashblade-r88-mite 的 EQUIPPED_FIRST_PERSON 布局
+        // （_ref88/src/mods/flammpfeil/slashblade/ItemRendererBaseWeapon.java:238-247）
+        GL11.glLoadIdentity();
+        GL11.glTranslatef(-0.35F, -0.10F, -0.80F);
+        GL11.glRotatef(-3.0F, 1.0F, 0.0F, 0.0F);
+        GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+        GL11.glTranslatef(0.0F, 0.25F, 0.0F);
+        GL11.glRotatef(-25.0F, 0.9F, 0.1F, 0.0F);
+        GL11.glScalef(1.2F, 1.0F, 1.0F);
+        hipTransform();
+        drawWithCombo(item, held, player, partialTicks);
+        restore();
+    }
+
+    /** 每换一把刀打一行诊断：解析出的 obj / 贴图 / 是否真加载成功。 */
+    private static void report(ItemBlade item, boolean firstPerson) {
+        String name = item.getBladeVisualName();
+        if (name.equals(LAST_REPORTED)) {
+            return;
+        }
+        LAST_REPORTED = name;
+        String objName = BladeVisuals.obj(name);
+        String texName = BladeVisuals.texture(name);
+        System.out.println("[slashblade] blade=" + name + " obj=" + objName + " tex=" + texName
+                + " loaded=" + (model(objName) != null) + " firstPerson=" + firstPerson);
+    }
+}

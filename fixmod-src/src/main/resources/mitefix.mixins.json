@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.mitefix.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "target": "DEFAULT",
+  "mixins": [
+    "CommandHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

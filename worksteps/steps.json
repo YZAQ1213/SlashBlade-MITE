@@ -1,0 +1,380 @@
+{
+  "workspace": "D:\\MITEbuildmod",
+  "recordedAt": "2026-12-12T12:00:00+08:00",
+  "steps": [
+    {
+      "id": "S01",
+      "title": "确认工作目录与根目录内容",
+      "phase": "扫描",
+      "command": "working_directory + ls -la",
+      "finding": "根目录 4 项：3 个 zip + MITE-1.6.4-R196 实例"
+    },
+    {
+      "id": "S02",
+      "title": "扫描实例目录树",
+      "phase": "扫描",
+      "command": "find MITE-1.6.4-R196 -maxdepth 2",
+      "finding": ".minecraft 下 12 个标准子目录，mods 为空"
+    },
+    {
+      "id": "S03",
+      "title": "查看 mods / MITE / versions / config / logs",
+      "phase": "实例核查",
+      "command": "ls -la; du -sh",
+      "finding": "reference 18 个 txt；assets 256M；libraries 47M"
+    },
+    {
+      "id": "S04",
+      "title": "读 fishmodloader.json 与版本 json",
+      "phase": "实例核查",
+      "command": "cat; python json 解析",
+      "finding": "mainClass=net.xiaoyu233.fml.relaunch.client.Main；无 javaVersion 字段"
+    },
+    {
+      "id": "S05",
+      "title": "探测本机工具链",
+      "phase": "环境",
+      "command": "which java; which gradle; java -version",
+      "finding": "PATH java=8；jdk-17 在 C:/Program Files/Java；gradle 9.4.1"
+    },
+    {
+      "id": "S06",
+      "title": "列出三个 zip 的顶层结构",
+      "phase": "压缩包核查",
+      "command": "python zipfile",
+      "finding": "1135 / 41 / 150 条目"
+    },
+    {
+      "id": "S07",
+      "title": "精读三个工程的构建配置与源码入口",
+      "phase": "压缩包核查",
+      "command": "zipfile.read",
+      "finding": "FML master=4.0.0 缺 libs/；模板 loader=3.4.3；SlashBlade 为 Forge 1.6.2"
+    },
+    {
+      "id": "S08",
+      "title": "验证实例运行证据",
+      "phase": "实例核查",
+      "command": "cat logs/latest.log",
+      "finding": "FML 3.4.4 + Java 17 启动成功，3 mods，8 秒后退出"
+    },
+    {
+      "id": "S09",
+      "title": "依赖缓存与网络可达性探测",
+      "phase": "环境",
+      "command": "curl -w %{http_code}; ls ~/.gradle",
+      "finding": "Maven 仅 3.4.2/3.4.3；4.0.0 与 3.4.4 均 404；wrapper 只缓存 8.5"
+    },
+    {
+      "id": "S10",
+      "title": "jar 内容探针",
+      "phase": "压缩包核查",
+      "command": "python zipfile 成员检查",
+      "finding": "客户端 jar 混淆；.fml/remappedJars 为反混淆可编译包；FML jar 含 fml/api"
+    },
+    {
+      "id": "S11",
+      "title": "MITE 参考数据核验",
+      "phase": "数据核验",
+      "command": "wc -l MITE/reference/*.txt",
+      "finding": "18 文件 5303 行；item_reach.txt 为 0 字节"
+    },
+    {
+      "id": "S12",
+      "title": "清理临时脚本并复核根目录",
+      "phase": "收尾",
+      "command": "rm -f _*.py; ls -la",
+      "finding": "根目录恢复 4 项"
+    },
+    {
+      "id": "S13",
+      "title": "搭建 mod 骨架并直编",
+      "phase": "实现",
+      "command": "javac -proc:none（MC 反混淆 jar + FishModLoader jar + guava + lwjgl）",
+      "finding": "不依赖 Gradle 也能编译；-proc:none 必需"
+    },
+    {
+      "id": "S14",
+      "title": "注册物品与配方",
+      "phase": "实现",
+      "command": "ItemRegistryEvent / RecipeRegistryEvent",
+      "finding": "图标名须为 chuangsheng:chuangsheng_zhijian；itemID=26256；配方铁工作台以上"
+    },
+    {
+      "id": "S15",
+      "title": "启动并进入世界验证",
+      "phase": "验证",
+      "command": "python launch_bg.py + 桌面截图 + latest.log",
+      "finding": "物品与贴图在创造栏 Combat 可见，日志无报错"
+    },
+    {
+      "id": "S16",
+      "title": "排查无独立分类与分页错位",
+      "phase": "排查",
+      "command": "CFR 反编译 rustedironcore-1.6.1.jar / 原版 GuiContainerCreative",
+      "finding": "实例用 RustedIronCore 的 GlacierCreativeTabs 分页机制，索引与列表位置必须一致"
+    },
+    {
+      "id": "S17",
+      "title": "改用 GlacierCreativeTabs",
+      "phase": "修复",
+      "command": "python build_mod.py（4 源文件，删除 Unsafe/mixin）",
+      "finding": "tab=19，第 2 页底部第 3 格；分页排列正常"
+    },
+    {
+      "id": "S18",
+      "title": "贴图水平镜像",
+      "phase": "修复",
+      "command": "Pillow FLIP_LEFT_RIGHT + 原版剑对比",
+      "finding": "图标朝右上，与原版剑一致"
+    },
+    {
+      "id": "S19",
+      "title": "触及距离改为 5",
+      "phase": "追加",
+      "command": "覆盖 getReachBonus()/getReachBonus(Entity) + mixin 拦截 final 的 getReachBonus(Block,int)",
+      "finding": "方块/攻击/互动三种触及均为 5.00，日志与 mixin 应用均有记录"
+    }
+  ],
+  "round2": "创生之剑 mod（实现 → 构建 → 安装 → 两次问题修复 → 游戏内验证）",
+  "round3": {
+    "topic": "SlashBlade 1.6.2 → MITE 1.6.4 移植可行性评估",
+    "document": "07-slashblade-portability.md",
+    "steps": [
+      {
+        "id": "S20",
+        "title": "解压并清点 SlashBlade 源码",
+        "phase": "评估",
+        "command": "python zipfile 解压到 sb-src/；统计文件数/行数/资源体积",
+        "finding": "50 个 java、10104 行、资源 5.05MB（OBJ/MQO 模型）；最大的 ItemSlashBlade 1987 行"
+      },
+      {
+        "id": "S21",
+        "title": "清点 Forge/FML API 依赖",
+        "phase": "评估",
+        "command": "正则统计 400 处 Forge API 命中；逐个 import 归类",
+        "finding": "入口/配置模块 176 处最集中；GameRegistry/OreDictionary/Configuration/事件总线/TickRegistry/KeyBindingRegistry/IItemRenderer/IModelCustom 全部无平台对应"
+      },
+      {
+        "id": "S22",
+        "title": "反编译 MITE 与 FML 比对 API",
+        "phase": "评估",
+        "command": "javap Item/ItemSword/DamageSource/Damage/ItemRenderer/RenderItem/GuiIngame/KeyBinding + FML 事件类",
+        "finding": "net.minecraft.* 单包 1868 类；有 ItemRegistryEvent/RecipeRegistryEvent/EntityRegisterEvent/EntityRendererRegistryEvent/PacketRegisterEvent/MITEEvents/Config，但无物品渲染注册点与 tick/key 事件"
+      },
+      {
+        "id": "S23",
+        "title": "查移植先例并产出结论",
+        "phase": "评估",
+        "command": "解析 TwilightForest-MITE / mite-itf-reborn 的 mixins.json",
+        "finding": "TwilightForest 已用 RenderItem/RenderPlayer/ItemRenderer/GuiIngame/Minecraft mixin 完成同类需求 → 技术无死路，整体 15~20 人日"
+      },
+      {
+        "id": "S24",
+        "title": "评估 GeckoLib-MITE 作为拔刀剑渲染前置",
+        "phase": "评估",
+        "command": "解包 GeckoLib-MITE-1.0.0.jar + javap 渲染类 + 读 GeckoLib-MITE/Yes-Steve-Model 仓库源码",
+        "finding": "GeckoLib-MITE 仅含 geo 解析/动画/Molang/两个实体渲染器，无 item 渲染器与资源加载入口；YSM 用 GeoReplacedEntityRenderer + 自行填充 GeckoLibCache 接线；GeckoLib 只吃 Bedrock geo.json，原 15 个 .obj/.mqo 需 Blockbench 重做 → 可比但 MVP 增至 7~10 天"
+      }
+    ]
+  },
+  "round4": {
+    "topic": "拔刀剑物品注册（贴图 + 数值适配，特殊攻击暂缓）",
+    "document": "08-slashblade-mite-items.md",
+    "steps": [
+      {
+        "id": "S25",
+        "title": "搭建 sb-mod-src 工程与物品类",
+        "phase": "实现",
+        "command": "手写 fml.mod.json + ItemBlade / ItemBladeMaterial / CreativeTabSlashBlade + javac 直编",
+        "finding": "Item 与 ItemSword 构造为 protected，必须写子类；getMaxDamage 无无参版，耐久由子类自存；ItemSword 的 getBaseDamageVsEntity 覆盖生效"
+      },
+      {
+        "id": "S26",
+        "title": "注册 18 把刀与 5 个材料",
+        "phase": "实现",
+        "command": "ItemRegistryEvent.register(MOD_ID, \"slashblade:<tex>\", ...) + GlacierCreativeTabs",
+        "finding": "itemID 26266–26283，创造栏 tab=25；resourceLocation 必须带命名空间；MITE 品质框显示 Average Quality"
+      },
+      {
+        "id": "S27",
+        "title": "生成 23 张 16x16 图标",
+        "phase": "实现",
+        "command": "Pillow：以创生之剑图标为模板按材质调色板重着色；broken 变体裁刀尖",
+        "finding": "23 张贴图无 Missing resource；与原 mod 的 3D IItemRenderer 资产解耦，先保证 2D 可玩"
+      },
+      {
+        "id": "S28",
+        "title": "构建并安装 jar",
+        "phase": "构建",
+        "command": "python build_sbmod.py（反混淆 jar + rustedironcore + FML + guava + lwjgl，-proc:none）",
+        "finding": "slashblade-0.1.0.jar 18024 B / 5 class，复制进 .minecraft/mods/"
+      },
+      {
+        "id": "S29",
+        "title": "启动并游戏内验证",
+        "phase": "验证",
+        "command": "launch_bg.py + 桌面截图 + latest.log",
+        "finding": "Loading 39 mods 含 slashblade 0.1.0；创造栏第 3 页 tab“拔刀剑”可见，23 格图标/中文名/tooltip 正常"
+      },
+      {
+        "id": "S30",
+        "title": "记录告警与延后项",
+        "phase": "收尾",
+        "command": "筛选 latest.log 中 slashblade 相关 ERROR/WARN",
+        "finding": "3 类非致命告警（鞘 setMaxDamage 被拒、5 个非工具物品无 Material、18 把刀无配方导致最低合成难度未知）；配方/刀铭/断裂/居合/耀魂/3D 渲染延后"
+      }
+    ]
+  },
+  "round5": {
+    "topic": "拔刀剑攻击力修复、分级与耐久重做（对照 1.7.10 与 ITE 振金）",
+    "document": "09-slashblade-balance.md",
+    "steps": [
+      {
+        "id": "S31",
+        "title": "定位攻击力=1 的根因",
+        "phase": "排查",
+        "command": "javap EntityPlayer / ItemTool 构造与 calcRawMeleeDamageVs",
+        "finding": "伤害只走 SharedMonsterAttributes.attackDamage；ItemTool 构造器在 super 后立刻读 getCombinedDamageVsEntity()，此时子类 baseDamage 仍为 0 → damageVsEntity=0 → 属性加成 0 → 只剩空手 1"
+      },
+      {
+        "id": "S32",
+        "title": "修复 damageVsEntity 赋值",
+        "phase": "实现",
+        "command": "ItemBlade / ItemChuangShengSword 构造器末尾 this.damageVsEntity = baseDamage / ATTACK_DAMAGE",
+        "finding": "创生之剑同样中招，一并修复；注册日志改为打印 attribute modifier 以便自检"
+      },
+      {
+        "id": "S33",
+        "title": "重做 18 把刀的分级与耐久",
+        "phase": "实现",
+        "command": "按 T1 竹木 / T2 铁器 / T3 古代金属 / T4 终盘 重排面板与耐久，材质决定工作台等级",
+        "finding": "木偶5.0~阎魔刀16.0，耐久 600~512000，全部高于或等于 ITE 振金剑（13/409600）的对应阶段"
+      },
+      {
+        "id": "S34",
+        "title": "构建安装并读日志验证属性",
+        "phase": "构建",
+        "command": "python build_sbmod.py + build_mod.py + launch_bg.py",
+        "finding": "javac rc=0；日志 18 条 AttributeModifier 全部为设定值（修复前均为 0），itemID 26266–26283，无 CONFLICT"
+      },
+      {
+        "id": "S35",
+        "title": "清点 1.7.10 源码的数值与掉落",
+        "phase": "勘察",
+        "command": "解压 SlashBlade-1.7 到 _sb17，读 ItemSlashBlade / named/* / DropEventHandler",
+        "finding": "面板=4+ToolMaterial.damageVsEntity；耐久为点数（40~70）；掉落：末影龙→折断阎魔刀、九头蛇→大蛇鄂门·锈、娜迦→鄂门·锈、米诺陶/米诺菇→夜叉、凋灵→散华（需手持刀）、僵尸→胴田貫；掉刀默认生成发光刀架"
+      }
+    ]
+  },
+  "round6": {
+    "topic": "拔刀剑 UI 贴图替换与 1.7.10 目录补全",
+    "document": "10-slashblade-ui-catalog.md",
+    "steps": [
+      {
+        "id": "S36",
+        "title": "勘察 SlashBlade_ui 素材",
+        "phase": "调研",
+        "command": "列目录 + PIL 读尺寸/取 GIF 首帧",
+        "finding": "35 PNG + 1 GIF，全部 128×128；徽章式构图（青描边菱形+橙芯+交叉刀身），128→16 会糊，定为 32×32（图集按 PNG 实际宽高建精灵，支持非 16×16）"
+      },
+      {
+        "id": "S37",
+        "title": "抽取 1.7.10 名称表",
+        "phase": "调研",
+        "command": "解包 SlashBlade-mc1.7.10-r88.jar 的 assets/flammpfeil.slashblade/lang/zh_CN.lang",
+        "finding": "208 行键值；含 §1鄂门§f、§c大蛇鄂门§f、§c夜叉§f 等颜色码；导出 _zh1710.lang 作对照"
+      },
+      {
+        "id": "S38",
+        "title": "生成 39 张 32×32 图标",
+        "phase": "实现",
+        "command": "sb-mod-src/tools/gen_icons_v2.py：裁透明边→补边正方形→LANCZOS 32×32；3 张（鄂门/封印/大蛇鄂门锈）用染色派生",
+        "finding": "39 张贴图写入 assets/slashblade/textures/items/；旧 blade.png 删除；启动无 slashblade 相关 Missing resource"
+      },
+      {
+        "id": "S39",
+        "title": "补全物品目录",
+        "phase": "实现",
+        "command": "重写 SlashBladeRegistry：32 把刀 + 7 材料，BLADES 改为 public static ItemBlade[]（注册时整体赋值）",
+        "finding": "itemID 26266–26304；T1 竹木/T2 铁器/T3 古代金属/T4 终盘 + 露台系；27 把沿用 09 文档数值，新增 14 把按同级插值"
+      },
+      {
+        "id": "S40",
+        "title": "名称与创造栏图标",
+        "phase": "实现",
+        "command": "重写 zh_CN.json / en_US.json 各 40 条；BLADES[0] 改为大太刀",
+        "finding": "中文名与 1.7.10 逐字一致（含 § 颜色码）；CreativeTabSlashBlade 动态读 BLADES[0]，tab 图标自动变大太刀，无需改 tab 类"
+      },
+      {
+        "id": "S41",
+        "title": "构建与游戏内验证",
+        "phase": "验证",
+        "command": "修 build_sbmod.py 的 GBK 解码 bug（capture_output + decode replace）后构建；启动客户端进存档开创造栏",
+        "finding": "jar 114519 B 装入 mods/；日志 tab=25、32 条 AttributeModifier 全为设定值；第 3 页顶部第 4 格为「拔刀剑」，面板 32 刀 + 7 材料，tooltip 中文名正常"
+      }
+    ]
+  },
+  "round7": {
+    "title": "配方设计（MITE 工作台等级 + 1.7.10 重设计）",
+    "doc": "11-slashblade-recipes.md",
+    "steps": [
+      {
+        "id": "S42",
+        "title": "拆解 MITE 工作台门槛与合成时长模型",
+        "purpose": "找出配方等级与耗时的真正字段",
+        "method": "javap ShapedRecipes / Material / Item",
+        "finding": "门槛=materialToCheckToolBenchHardnessAgainst，只由输出物材质推导；时长=各材料 crafting_difficulty_as_component 之和",
+        "result": "确定必须 mixin 才能给木/石/钻石系刀补门槛"
+      },
+      {
+        "id": "S43",
+        "title": "设计五档配方树",
+        "purpose": "贴合 MITE 发展曲线而非原版木-铁-钻石三段",
+        "method": "1.7.10 原式 + 耀魂材料重组",
+        "finding": "燧石 5 条 / 铁 12 条 / 远古金属 6 条 / 秘银 7 条 / 艾德曼 3 条，共 33 条刀配方",
+        "result": "合成时长 185 → 259160 单调递进"
+      },
+      {
+        "id": "S44",
+        "title": "新增耀魂材料与熔炼",
+        "purpose": "让配方有可用的中间材料",
+        "method": "BladeRecipes 注册 4 条材料配方 + FurnaceRecipes 熔炼宝珠",
+        "finding": "碎片→铁锭→宝珠→结晶→偏方三八面体",
+        "result": "与 1.7.10 耀魂体系一致"
+      },
+      {
+        "id": "S45",
+        "title": "修材料合成难度告警",
+        "purpose": "消除 25 条 component crafting difficulty not set",
+        "method": "applyComponentDifficulties() 给 7 个材料设组件难度；破碎耀魂另设 lowest_crafting_difficulty",
+        "finding": "MITE 合成时长=材料难度之和，材料必须自报难度",
+        "result": "本 mod 相关告警清零（剩余 14 条属其它 mod）"
+      },
+      {
+        "id": "S46",
+        "title": "修工作台门槛",
+        "purpose": "木刀不能背包合成；金/钻石/折断阎魔刀门槛要合意",
+        "method": "CraftingManagerMixin + ItemBlade.benchOverride",
+        "finding": "RecipeHelper 只对含金属输出设门槛；金/钻石不在工作台等级表",
+        "result": "山吹→铁台、金刚→远古金属台、折断阎魔刀→艾德曼台，其余木石系补燧石"
+      },
+      {
+        "id": "S47",
+        "title": "制作振金联动刀",
+        "purpose": "按 m02386 追加「无上快刀[振金]」",
+        "method": "木偶 UI HSV 重着色 + 注册 33 把刀 + 振金锭配方",
+        "finding": "数值 13.0 / 409600 / adamantium，与振金剑同档",
+        "result": "游戏内 tooltip 与 EMI 配方均可复核"
+      },
+      {
+        "id": "S48",
+        "title": "构建、启动自检与游戏内验证",
+        "purpose": "确认 33 条配方的门槛与时长正确",
+        "method": "build_sbmod.py + 启动日志自检 + EMI 截图",
+        "finding": "33 条门槛/时长逐条打印正确；Mixin 已注入",
+        "result": "jar 124486 B 已安装，截图存 assets/11-*"
+      }
+    ]
+  }
+}
