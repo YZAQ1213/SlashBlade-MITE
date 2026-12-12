@@ -133,10 +133,15 @@ public final class BladeHandRenderer {
 
     /** 刀挂台 TESR 用：按模型自身坐标系、满亮度画一遍刀身 + 刀鞘。 */
     public static void renderStaticBlade(ItemBlade item) {
+        renderStaticBlade(item, 240.0F, 240.0F);
+    }
+
+    /** 掉落物渲染用：按给定世界亮度画一遍刀身 + 刀鞘（坐标仍是模型自身坐标系）。 */
+    public static void renderStaticBlade(ItemBlade item, float lightX, float lightY) {
         if (item == null) {
             return;
         }
-        setup(240.0F, 240.0F);
+        setup(lightX, lightY);
         drawBlade(item);
         drawSheath(item);
         restore();
