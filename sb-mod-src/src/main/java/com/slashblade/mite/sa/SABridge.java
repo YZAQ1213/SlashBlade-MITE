@@ -25,7 +25,11 @@ public final class SABridge {
     /** 请求超过这个毫秒数就作废（防止某个请求因为刀被丢出而永远挂着）。 */
     private static final long TIMEOUT_MS = 3000L;
 
-    private static final Map<Integer, Request> PENDING = new ConcurrentHashMap<Integer, Request>();
+    /**
+     * 客户端与服务端是同一个 JVM 里的两个 EntityPlayer 实例（entityId 不同），
+     * 只有用户名一致，所以按用户名登记。
+     */
+    private static final Map<String, Request> PENDING = new ConcurrentHashMap<String, Request>();
 
     private SABridge() {
     }
@@ -47,7 +51,7 @@ public final class SABridge {
         if (clientPlayer == null) {
             return;
         }
-        PENDING.put(Integer.valueOf(clientPlayer.entityId), new Request(saId, just));
+        PENDING.put(clientPlayer.getEntityName(), new Request(saId, just));
     }
 
     /**
@@ -61,7 +65,7 @@ public final class SABridge {
         if (player == null || stack == null || player.worldObj == null || player.worldObj.isRemote) {
             return;
         }
-        Request request = PENDING.remove(Integer.valueOf(player.entityId));
+        Request request = PENDING.remove(player.getEntityName());
         if (request == null) {
             return;
         }
