@@ -54,13 +54,19 @@ def call(method, url, payload=None, tok=None, dry=False):
 
 
 def remote_head(tok, dry):
+    """返回 (远端 head sha, 远端 tree sha, 标题, 已推送的本地 sha 基线)。"""
     if dry:
         ref = git("rev-parse", "--verify", "origin/%s" % BRANCH)
-        return ref, git("rev-parse", ref + "^{tree}"), git("log", "-1", "--format=%s", ref)
+        return ref, git("rev-parse", ref + "^{tree}"), git("log", "-1", "--format=%s", ref), ref
     ref = call("GET", API + "/git/ref/heads/" + BRANCH, tok=tok)
     sha = ref["object"]["sha"]
     commit = call("GET", API + "/git/commits/" + sha, tok=tok)
-    return sha, commit["tree"]["sha"], commit["message"].splitlines()[0]
+    # 远端 sha 是 API 侧的新对象，本地没有；用 .push_state 记住"哪个本地提交已推上去"
+    base = git("rev-parse", "HEAD")
+    state_path = os.path.join(ROOT, ".push_state")
+    if os.path.exists(state_path):
+        base = open(state_path, encoding="utf-8").read().strip() or base
+    return sha, commit["tree"]["sha"], commit["message"].splitlines()[0], base
 
 
 def mode_of(commit, path):
@@ -73,13 +79,13 @@ def push(dry=False):
     if not tok and not dry:
         print("缺少 token：设置环境变量 GITHUB_TOKEN 或写入 .github_token")
         return 2
-    head, head_tree, head_subject = remote_head(tok, dry)
+    head, head_tree, head_subject, base = remote_head(tok, dry)
     if dry:
         print("远端 origin/%s = %s (%s)" % (BRANCH, head[:7], head_subject))
     else:
         print("远端 %s/%s = %s (%s)" % (OWNER, BRANCH, head[:7], head_subject))
 
-    commits = git("rev-list", "--reverse", "%s..%s" % (head, BRANCH)).split()
+    commits = git("rev-list", "--reverse", "%s..%s" % (base, BRANCH)).split()
     if not commits:
         print("没有需要推送的提交")
         return 0
@@ -124,7 +130,10 @@ def push(dry=False):
         parent_remote, parent_tree = new_commit, tree
 
     call("PATCH", API + "/git/refs/heads/" + BRANCH, {"sha": parent_remote, "force": False}, tok, dry)
-    print("已更新 %s/%s -> %s" % (OWNER, BRANCH, parent_remote[:7]))
+    if not dry:
+        with open(os.path.join(ROOT, ".push_state"), "w", encoding="utf-8") as fh:
+            fh.write(commits[-1] + "\n")
+    print("已更新 %s/%s -> %s（本地基线 %s）" % (OWNER, BRANCH, parent_remote[:7], commits[-1][:7]))
     return 0
 
 

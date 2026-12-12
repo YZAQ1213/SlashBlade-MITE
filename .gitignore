@@ -22,7 +22,8 @@ _*
 !sb-mod-src/src/main/resources/**/*.png
 !mod-src/src/main/resources/**/*.png
 !fixmod-src/src/main/resources/**/*.png
-# 推送凭据
+# 推送凭据与状态
+.push_state
 .github_token
 # 第三方备份
 backup/
