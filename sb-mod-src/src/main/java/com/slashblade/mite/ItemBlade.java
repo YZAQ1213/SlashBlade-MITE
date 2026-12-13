@@ -303,6 +303,10 @@ public class ItemBlade extends ItemSword {
         ItemStack stack = player.getHeldItemStack();
         // 格挡窗口要在“正在蓄力就早退”之前刷新：按住右键时原版每 4 tick 会再进来一次
         BladeGuard.press(player);
+        // TEMP DBG
+        org.apache.logging.log4j.LogManager.getLogger("slashblade").info("[sadb] press item="
+                + getUnlocalizedName() + " sa=" + getSpecialAttackId(stack) + " ench=" + stack.isItemEnchanted()
+                + " types=" + BladeSwordType.of(stack) + " client=" + player.worldObj.isRemote);
         // 已经在蓄力：右键按住期间不再重复起手，避免动作被打断
         if (BladeCharge.isCharging(player)) {
             return true;
