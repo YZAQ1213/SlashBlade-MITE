@@ -258,6 +258,11 @@ public final class BladeHandRenderer {
             BladeCombo.demo(stack, holder);
         }
         BladeCombo.Seq combo = BladeCombo.getCombo(stack);
+        if (holder instanceof EntityPlayer && holder.worldObj.isRemote && holder.ticksExisted % 20 == 0) {
+            org.apache.logging.log4j.LogManager.getLogger("slashblade").info(
+                    "[glow] combo=" + combo + " ticks=" + BladeCharge.ticks((EntityPlayer) holder)
+                            + " visual=" + (item == null ? "null" : item.getBladeVisualName()));
+        }
         if (combo == BladeCombo.Seq.None) {
             GL11.glPushMatrix();
             partTransform();
@@ -310,6 +315,8 @@ public final class BladeHandRenderer {
         if (BladeCharge.ticks(player) < BladeCharge.READY_TICK) {
             return;
         }
+        org.apache.logging.log4j.LogManager.getLogger("slashblade")
+                .info("[glow] drawing ticks=" + BladeCharge.ticks(player));
         String name = item == null ? null : item.getBladeVisualName();
         ObjModel m = model(BladeVisuals.obj(name));
         if (m == null) {

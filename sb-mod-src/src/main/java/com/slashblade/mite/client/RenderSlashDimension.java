@@ -105,10 +105,10 @@ public class RenderSlashDimension extends Render {
             GL11.glPopMatrix();
             return;
         }
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-        GL14.glBlendEquation(GL14.GL_FUNC_REVERSE_SUBTRACT);
-
-        // 球心：5 层逐层缩小的 base
+        // 球心：用普通 alpha 混合把场景压暗成一颗“洞”，白天黑夜都读得出来
+        // （原版用反向减法，过于依赖屏幕亮度，这里改成不依赖 GL14 的稳定做法）
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        setColor(0x0A0A1E | ((int) (0xF2 * baseAlpha) << 24));
         GL11.glPushMatrix();
         for (int i = 0; i < 5; ++i) {
             GL11.glScaled(0.95D, 0.95D, 0.95D);
@@ -116,19 +116,18 @@ public class RenderSlashDimension extends Render {
         }
         GL11.glPopMatrix();
 
-        // 外圈：3 层随时间扩散再收缩的“波”
+        // 外圈：3 层随时间扩散再收缩的蓝色“波”，加法混合套在黑洞边缘
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         for (int i = 0; i < 3; ++i) {
             GL11.glPushMatrix();
             float ticks = 15.0F;
             float wave = (dim.ticksExisted + (ticks / 3.0F * i) + partial) % ticks;
             double waveScale = 1.0D + 0.03D * wave;
             GL11.glScaled(waveScale, waveScale, waveScale);
-            setColor((baseColor & 0xFFFFFF) | ((int) (0x88 * ((ticks - wave) / ticks)) << 24));
+            setColor(0x5577FF | ((int) (0x70 * ((ticks - wave) / ticks) * baseAlpha) << 24));
             m.renderPart("base");
             GL11.glPopMatrix();
         }
-
-        GL14.glBlendEquation(GL14.GL_FUNC_ADD);
 
         // 旋臂：5 条 wind，绕 X 轴分布、各自绕中心转
         int windCount = 5;
