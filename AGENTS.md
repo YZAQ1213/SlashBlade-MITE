@@ -50,6 +50,12 @@ python launch_bg.py                                          # 约 80 秒到主�
 - MITE: `getExclusiveMaterial: no material defined for ...`（耀魂材料无材质）、`getTarget: unsure how to handle`
 - Waila 给自定义实体画血量心（无开关）
 
+## 踩过的坑（重要）
+- **不要在游戏运行时重新构建/覆盖 mods 里的 jar**：类加载器会读到半截 zip，报 `ZipFile invalid LOC header` 然后崩游戏。先杀 java 再 build。
+- **RIC 1.6.x 的跨维度事件不判空**（`AdvancementEvents.onPlayerCrossDimension` 直接 `from().id()/to().id()`），
+  暮色这类自注册维度的模组一跨就 NPE。已由 `compat/RicDimensions` + `mixin/ServerPlayerTravelMixin` 兜住
+  （travelToDimension HEAD 注册目标维度、onUpdateEntity HEAD 注册当前维度，全反射、无硬依赖）。
+
 ## 待办
 - 刀挂台配方游戏内验证（横置 "FFF"、竖置 "F","S"）
 - 耀魂右击交互、连击体系待用户手测
