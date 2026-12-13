@@ -18,6 +18,11 @@ for lib in ver["libraries"]:
         seen.add(full)
         cp.append(full)
 
+# 每次启动都会把 lwjgl dll 解压到独立目录；启动前清掉旧目录，避免长期堆积（曾积累 202 份 / 330 MB）
+for _old in glob.glob(os.path.join(ROOT, "_natives_*")):
+    if os.path.isdir(_old):
+        shutil.rmtree(_old, ignore_errors=True)
+
 native_dir = os.path.join(ROOT, "_natives_" + str(int(time.time())))
 os.makedirs(native_dir, exist_ok=True)
 for nj in glob.glob(os.path.join(MC, "libraries", "**", "*natives-windows*.jar"), recursive=True):
