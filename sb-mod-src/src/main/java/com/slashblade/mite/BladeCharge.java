@@ -121,6 +121,10 @@ public final class BladeCharge {
             mc.effectRenderer.addEffect(new EntityChargeFx(player.worldObj, player,
                     0.32D, 0.18D, 0.92D, jitter, life));
         }
+        if ((player.ticksExisted & 15) == 0) {
+            org.apache.logging.log4j.LogManager.getLogger("slashblade").info(
+                    "[dbg] attach fx stats=" + mc.effectRenderer.getStatistics());
+        }
     }
 
     /**
