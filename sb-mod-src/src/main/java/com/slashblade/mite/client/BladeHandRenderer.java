@@ -325,8 +325,10 @@ public final class BladeHandRenderer {
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         GL11.glDepthMask(false);
+        // 关掉深度测试：火花在腰侧，从背后看会被自己身体挡掉；加法混合的柔光穿过去更好读
+        GL11.glDisable(GL11.GL_DEPTH_TEST);
         float t = (float) player.ticksExisted + partialTicks;
-        int count = ready ? 10 : 6;
+        int count = ready ? 8 : 5;
         // particles.png 是 128x128 / 每格 8px；“星芒”在纹理索引 160
         double u0 = (160 % 16) / 16.0D;
         double v0 = (160 / 16) / 16.0D;
@@ -338,7 +340,7 @@ public final class BladeHandRenderer {
             double px = Math.sin(phase * 1.7D) * 9.0D;
             double py = Math.cos(phase * 1.33D + (double) i) * 9.0D;
             double pz = Math.sin(phase * 1.13D + (double) i * 0.7D) * 9.0D;
-            double size = (ready ? 56.0D : 34.0D) * (0.75D + 0.45D * Math.sin(phase * 2.7D + 1.1D));
+            double size = (ready ? 44.0D : 27.0D) * (0.75D + 0.45D * Math.sin(phase * 2.7D + 1.1D));
             if (size < 1.5D) {
                 size = 1.5D;
             }
