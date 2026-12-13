@@ -12,6 +12,7 @@
     "GuiRepairMixin",
     "ItemRendererMixin",
     "ItemStackDamageMixin",
+    "ItemStackQualityProbeMixin",
     "RenderItemMixin",
     "RenderManagerMixin",
     "RenderPlayerMixin"
