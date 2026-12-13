@@ -75,6 +75,10 @@ public class ItemBlade extends ItemSword {
 
     public ItemBlade(int itemId, float baseDamage, int maxDurability, Material material, String modelTexture) {
         super(itemId, material);
+        SlashBladeMiteMod.LOGGER.info("[slashblade-debug] ctor itemId=" + itemId + " itemID=" + this.itemID
+                        + " material=" + this.bladeMaterialOrUnknown(material) + " inst=" + System.identityHashCode(this)
+                        + " inListSame=" + (Item.itemsList[this.itemID] == this),
+                new Throwable("ctor caller"));
         this.baseDamage = baseDamage;
         this.bladeDurability = maxDurability;
         this.modelTexture = modelTexture;
@@ -82,6 +86,16 @@ public class ItemBlade extends ItemSword {
         this.setMaxDamage(maxDurability);
         // 关键：覆盖 ItemTool 构造函数用旧值算出的 0
         this.damageVsEntity = baseDamage;
+    }
+
+    private String bladeMaterialOrUnknown(Material m) {
+        try {
+            Material first = (m != null) ? m : null;
+            if (first == null) return "null-arg";
+            return String.valueOf(first) + "/" + (this.hasMaterial(first) ? "has" : "missing");
+        } catch (Throwable t) {
+            return "err:" + t;
+        }
     }
 
     /**
