@@ -60,6 +60,7 @@ public class SlashBladeRegistry {
 
     @Subscribe
     public void onItemRegistry(ItemRegistryEvent event) {
+        SlashBladeMiteMod.LOGGER.info("[slashblade-debug] onItemRegistry ENTER");
         tab = new CreativeTabSlashBlade();
 
         BLADES = new ItemBlade[]{
@@ -258,7 +259,15 @@ public class SlashBladeRegistry {
 
     private ItemBlade blade(ItemRegistryEvent event, String texture, float damage, int durability,
                             Material material, String zhName) {
-        ItemBlade item = new ItemBlade(nextId++, damage, durability, material, "model/" + texture);
+        SlashBladeMiteMod.LOGGER.info("[slashblade-debug] blade START {} nextId={} materialArg={} wood={} iron={}",
+                texture, nextId, material, Material.wood, Material.iron);
+        ItemBlade item;
+        try {
+            item = new ItemBlade(nextId++, damage, durability, material, "model/" + texture);
+        } catch (Throwable t) {
+            SlashBladeMiteMod.LOGGER.error("[slashblade-debug] blade ctor threw for " + texture, t);
+            throw t;
+        }
         item.setUnlocalizedName("slashblade_" + texture);
         event.register(SlashBladeMiteMod.MOD_ID, "slashblade:" + texture, "slashblade_" + texture, item);
         SlashBladeMiteMod.LOGGER.info("[slashblade-debug] blade {} itemID={} inst={} unloc={} sameInList={} mat0={}",
