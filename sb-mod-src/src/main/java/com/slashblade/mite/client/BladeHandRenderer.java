@@ -335,10 +335,10 @@ public final class BladeHandRenderer {
         tess.startDrawingQuads();
         for (int i = 0; i < count; ++i) {
             double phase = (double) t * 0.42D + (double) i * 2.399D;
-            double px = Math.sin(phase * 1.7D) * 5.5D;
-            double py = Math.cos(phase * 1.33D + (double) i) * 5.5D;
-            double pz = Math.sin(phase * 1.13D + (double) i * 0.7D) * 5.5D;
-            double size = (ready ? 32.0D : 20.0D) * (0.75D + 0.45D * Math.sin(phase * 2.7D + 1.1D));
+            double px = Math.sin(phase * 1.7D) * 9.0D;
+            double py = Math.cos(phase * 1.33D + (double) i) * 9.0D;
+            double pz = Math.sin(phase * 1.13D + (double) i * 0.7D) * 9.0D;
+            double size = (ready ? 56.0D : 34.0D) * (0.75D + 0.45D * Math.sin(phase * 2.7D + 1.1D));
             if (size < 1.5D) {
                 size = 1.5D;
             }
