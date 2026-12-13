@@ -110,7 +110,7 @@ public final class BladeCharge {
     /**
      * 在角色左手（刀鞘口）挂一小簇火花，寿命很短、跟着人走。
      *
-     * <p>位置是相对角色的：左手侧 0.32、身前 0.18、离脚 0.92（大约腰/鞘口高度）。
+     * <p>位置是相对角色的：左手侧 0.55、身前 0.30、离脚 0.95（手/鞘口高度，稍往外一点避免被手臂挡掉）。
      */
     private static void attach(EntityPlayer player, int count, double jitter, int life) {
         Minecraft mc = Minecraft.getMinecraft();
@@ -119,7 +119,7 @@ public final class BladeCharge {
         }
         for (int i = 0; i < count; ++i) {
             mc.effectRenderer.addEffect(new EntityChargeFx(player.worldObj, player,
-                    0.32D, 0.18D, 0.92D, jitter, life));
+                    0.55D, 0.30D, 0.95D, jitter, life));
         }
         if ((player.ticksExisted & 15) == 0) {
             org.apache.logging.log4j.LogManager.getLogger("slashblade").info(
