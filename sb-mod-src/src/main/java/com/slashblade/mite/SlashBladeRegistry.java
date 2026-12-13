@@ -10,6 +10,7 @@ import com.slashblade.mite.entity.EntityDrive;
 import com.slashblade.mite.entity.EntityStuckBlade;
 import net.minecraft.Block;
 import net.minecraft.CreativeTabs;
+import net.minecraft.Enchantment;
 import net.minecraft.Item;
 import net.minecraft.Material;
 import net.minecraft.SharedMonsterAttributes;
@@ -137,6 +138,41 @@ public class SlashBladeRegistry {
         BLADES[23].setDefaultSpecialAttack(2);  // 大蛇鄂门          波刀龙胆
         BLADES[24].setDefaultSpecialAttack(0);  // 魔剑「阎魔刀」     次元斩
         BLADES[32].setDefaultSpecialAttack(8);  // 无上快刀[振金]     最大赌博（原版无对应，取 8）
+
+        // ---- 妖刀 / 印刀：有默认 SA 的刀在原版注册时就带附魔（SwordType.Enchanted）----
+        // 1.6.2 ItemSlashBlade :829 用 itemStack.isItemEnchanted() 判印刀，封刀与折断刀不算。
+        // 这里给每把有默认 SA 的刀打上印刀标记，再按 1.7.10 named/*.java 补上具体附魔。
+        for (ItemBlade b : BLADES) {
+            if (b.getDefaultSpecialAttack() != 0) {
+                b.setDefaultEnchanted(true);
+            }
+        }
+        BLADES[6].setDefaultEnchants(   // 木刀「铁刀木」
+                new Enchantment[]{Enchantment.unbreaking, Enchantment.smite}, new int[]{3, 3});
+        BLADES[7].setDefaultEnchants(   // 刚剑「胴田貫」
+                new Enchantment[]{Enchantment.unbreaking, Enchantment.sharpness}, new int[]{3, 2});
+        BLADES[14].setDefaultEnchants(  // 结月刀「付丧」
+                new Enchantment[]{Enchantment.sharpness, Enchantment.unbreaking, Enchantment.fireAspect},
+                new int[]{4, 3, 2});
+        BLADES[17].setDefaultEnchants(  // 散华
+                new Enchantment[]{Enchantment.sharpness, Enchantment.unbreaking, Enchantment.looting},
+                new int[]{3, 3, 2});
+        BLADES[18].setDefaultEnchants(  // 狐月刀「白狐」
+                new Enchantment[]{Enchantment.knockback, Enchantment.baneOfArthropods, Enchantment.unbreaking,
+                        Enchantment.looting, Enchantment.fireAspect},
+                new int[]{2, 2, 3, 3, 2});
+        BLADES[19].setDefaultEnchants(  // 狐月刀「黑狐」
+                new Enchantment[]{Enchantment.smite, Enchantment.knockback, Enchantment.fireAspect},
+                new int[]{4, 2, 2});
+        BLADES[20].setDefaultEnchants(  // 夜叉
+                new Enchantment[]{Enchantment.sharpness, Enchantment.unbreaking}, new int[]{4, 3});
+        BLADES[24].setDefaultEnchants(  // 魔剑「阎魔刀」
+                new Enchantment[]{Enchantment.thorns, Enchantment.featherFalling, Enchantment.power,
+                        Enchantment.punch},
+                new int[]{1, 4, 5, 2});
+        BLADES[32].setDefaultEnchants(  // 无上快刀[振金]
+                new Enchantment[]{Enchantment.sharpness, Enchantment.unbreaking, Enchantment.looting},
+                new int[]{5, 3, 3});
 
         scabbard = simple(event, "scabbard", "slashblade_scabbard", 1, "鞘");
         proudSoul = simple(event, "proudsoul", "slashblade_proudsoul", 64, "耀魂碎片");

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Random;
 
 import net.minecraft.Block;
+import net.minecraft.CreativeTabs;
 import net.minecraft.DamageSource;
 import net.minecraft.Enchantment;
 import net.minecraft.Entity;
@@ -18,6 +19,7 @@ import net.minecraft.Item;
 import net.minecraft.ItemStack;
 import net.minecraft.ItemSword;
 import net.minecraft.Material;
+import net.minecraft.Minecraft;
 import net.minecraft.NBTTagCompound;
 import net.minecraft.Slot;
 import net.minecraft.World;
@@ -53,6 +55,19 @@ public class ItemBlade extends ItemSword {
 
     /** 默认 SA（1.7.10 named/*.java 里每把刀自带的那一个），可被耀魂宝珠的 NBT 覆盖。 */
     private int defaultSpecialAttack = 0;
+
+    /**
+     * 默认附魔（1.7.10 named/*.java 里注册刀时写进 NBT 的真实附魔）。
+     *
+     * <p>原版的「妖刀 / 印刀」判据就是 {@code itemStack.isItemEnchanted()}：
+     * 有附魔的刀算印刀，能放 SA；封刀（_seald）与折断刀不行。
+     */
+    private Enchantment[] defaultEnchants = new Enchantment[0];
+    private int[] defaultEnchantLevels = new int[0];
+    /** 有些刀在原版只写 IsDefaultBewitched、没有真实附魔，这里补一个 NBT 标记当印刀。 */
+    private boolean defaultEnchanted = false;
+    /** 默认 NBT 只写一次（NBT 里留痕，避免 onUpdate 反复加附魔）。 */
+    private static final String KEY_DEFAULT_NBT = "DefaultNbt";
 
     /** 手持时用的刀身长条贴图（在 assets/slashblade/textures/items/model/ 下）。 */
     private final String modelTexture;
@@ -194,6 +209,63 @@ public class ItemBlade extends ItemSword {
         return this.defaultSpecialAttack;
     }
 
+    /** 默认附魔：{@code enchants[i]} 的等级是 {@code levels[i]}（两数组等长，null/0 跳过）。 */
+    public ItemBlade setDefaultEnchants(Enchantment[] enchants, int[] levels) {
+        this.defaultEnchants = enchants == null ? new Enchantment[0] : enchants;
+        this.defaultEnchantLevels = levels == null ? new int[0] : levels;
+        return this;
+    }
+
+    /** 只标“印刀”而没有真实附魔的刀（原版 IsDefaultBewitched 的等价物）。 */
+    public ItemBlade setDefaultEnchanted(boolean enchanted) {
+        this.defaultEnchanted = enchanted;
+        return this;
+    }
+
+    /** 新建的刀（合成 / 铁砧产出 / 创造栏）默认带上妖刀该有的 NBT。 */
+    @Override
+    public void onCreated(ItemStack stack, World world, EntityPlayer player) {
+        applyDefaultNbtOnce(stack);
+    }
+
+    /** 创造栏里给的刀也要带默认附魔，否则拿到的是一把“白板”妖刀。 */
+    @Override
+    public void getSubItems(int itemId, CreativeTabs tab, List list) {
+        ItemStack stack = new ItemStack(this, 1);
+        applyDefaultNbtOnce(stack);
+        list.add(stack);
+    }
+
+    /** 幂等：只在第一次见到这把刀时写 NBT / 附魔。 */
+    void applyDefaultNbtOnce(ItemStack stack) {
+        if (stack == null) {
+            return;
+        }
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag != null && tag.getBoolean(KEY_DEFAULT_NBT)) {
+            return;
+        }
+        if (this.defaultEnchanted) {
+            if (tag == null) {
+                tag = new NBTTagCompound();
+                stack.setTagCompound(tag);
+            }
+            tag.setBoolean(BladeSwordType.KEY_ENCHANTED, true);
+        }
+        int n = Math.min(this.defaultEnchants.length, this.defaultEnchantLevels.length);
+        for (int i = 0; i < n; ++i) {
+            if (this.defaultEnchants[i] != null && this.defaultEnchantLevels[i] > 0) {
+                stack.addEnchantment(this.defaultEnchants[i], this.defaultEnchantLevels[i]);
+            }
+        }
+        tag = stack.getTagCompound();
+        if (tag == null) {
+            tag = new NBTTagCompound();
+            stack.setTagCompound(tag);
+        }
+        tag.setBoolean(KEY_DEFAULT_NBT, true);
+    }
+
     /** 这把刀实际使用的 SA：耀魂宝珠写进 NBT 的优先，否则用刀自带的默认值。 */
     public int getSpecialAttackId(ItemStack stack) {
         int id = SpecialAttacks.idOf(stack);
@@ -209,46 +281,19 @@ public class ItemBlade extends ItemSword {
      */
     @Override
     public boolean onItemRightClick(EntityPlayer player, float partialTick, boolean ctrlIsDown) {
+        ItemStack stack = player.getHeldItemStack();
+        // 已经在蓄力：右键按住期间不再重复起手，避免动作被打断
+        if (BladeCharge.isCharging(player)) {
+            return true;
+        }
         boolean result = BladeCombo.rightClick(player);
-        if (player.worldObj.isRemote) {
-            boolean can = this.canUseSpecialAttack(player.getHeldItemStack(), player);
-            ItemStack dbgStack = player.getHeldItemStack();
-            System.out.println("[slashblade] DEBUG rmb client canUse=" + can
-                    + " creative=" + player.inCreativeMode() + " stack=" + dbgStack
-                    + " action=" + (dbgStack == null ? "null-stack" : dbgStack.getItemInUseAction(player))
-                    + " itemCls=" + (dbgStack == null ? "-" : dbgStack.getItem().getClass().getName())
-                    + " sameItem=" + (dbgStack != null && net.minecraft.Item.itemsList[dbgStack.itemID] == dbgStack.getItem())
-                    + " useDur=" + (dbgStack == null ? -1 : dbgStack.getMaxItemUseDuration())
-                    + " isTool=" + (dbgStack != null && dbgStack.getItem() instanceof net.minecraft.ItemTool)
-                    + " itemDur=" + (dbgStack == null ? -1 : dbgStack.getItem().getMaxItemUseDuration(dbgStack))
-                    + " swordCls=" + (dbgStack == null ? "-" : dbgStack.getItem().getClass().getSuperclass().getName())
-                    + " toolDecl=" + (dbgStack == null ? "-" : net.minecraft.ItemTool.class.getProtectionDomain().getCodeSource()));
-            if (can) {
-                player.setHeldItemInUse();
-            }
+        if (player.worldObj.isRemote && stack != null && this.canUseSpecialAttack(stack, player)) {
+            BladeCharge.press(player, this.getSpecialAttackId(stack));
         }
         return result;
     }
 
-    /**
-     * 松手：1.7.10 {@code ItemSlashBlade.onPlayerStoppedUsing} 的等价物。
-     * 蓄力 16 tick 起步（19 tick 以内算 just，伤害更高），然后请求服务端放技能。
-     *
-     * <p>服务端收不到这个回调（MITE 客户端停止使用时不发包），所以这里只登记请求，
-     * 真正的执行在服务端 {@link #onUpdate} 里由 {@link SABridge#drainServer} 完成。
-     */
-    @Override
-    public void onPlayerStoppedUsing(ItemStack stack, World world, EntityPlayer player, int useCount) {
-        int charge = stack.getMaxItemUseDuration() - useCount;
-        System.out.println("[slashblade] DEBUG stoppedUsing charge=" + charge + " remote=" + world.isRemote
-                + " canUse=" + this.canUseSpecialAttack(stack, player));
-        if (charge <= 15 || !this.canUseSpecialAttack(stack, player)) {
-            return;
-        }
-        if (world.isRemote) {
-            SABridge.request(player, this.getSpecialAttackId(stack), charge < 19);
-        }
-    }
+    /** 松手走 {@link BladeCharge#tick}（MITE-ITE 劫持了 itemInUse，这里不参与）。 */
 
     /** 发光（印）的刀才能放 SA；创造模式放宽，方便试招。 */
     private boolean canUseSpecialAttack(ItemStack stack, EntityPlayer player) {
@@ -266,16 +311,31 @@ public class ItemBlade extends ItemSword {
             return;
         }
         EntityPlayer player = (EntityPlayer) entity;
+        applyDefaultNbtOnce(stack);
         if (isHeld) {
             BladeCombo.tick(stack, world, player);
-            if (!world.isRemote) {
+            if (world.isRemote) {
+                // 居合蓄力：客户端自己数 tick，松手时登记 SA 请求
+                BladeCharge.tick(player, stack, isUseKeyDown(), this.canUseSpecialAttack(stack, player));
+            } else {
                 SABridge.drainServer(stack, player, this.defaultSpecialAttack);
             }
+        } else if (world.isRemote) {
+            BladeCharge.reset(player);
         }
         // 妖刀自修是“放在快捷栏里就生效”，不要求拿在手上（1.7.10 :1698-1755）
         if (!world.isRemote && 0 <= slot && slot < 9) {
             bewitchedRepair(stack, world, player);
         }
+    }
+
+    /** 右键是否按着：GUI 打开（背包 / 聊天 / 暂停）一律当作松开。 */
+    private static boolean isUseKeyDown() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null || mc.gameSettings == null || mc.currentScreen != null || mc.thePlayer == null) {
+            return false;
+        }
+        return mc.gameSettings.keyBindUseItem.pressed;
     }
 
     /** 上次修复剩下的零头耐久（百分比修复的进位），避免进度被整数截断吃掉。 */

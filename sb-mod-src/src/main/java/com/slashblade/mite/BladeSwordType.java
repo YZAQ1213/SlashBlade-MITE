@@ -24,6 +24,8 @@ public enum BladeSwordType {
     public static final String KEY_BROKEN = "isBroken";
     public static final String KEY_NO_SCABBARD = "isNoScabbard";
     public static final String KEY_SEALED = "isSealed";
+    /** 印刀标记：没有真实附魔、但原版注册时就当妖刀处理的刀（1.7.10 IsDefaultBewitched）。 */
+    public static final String KEY_ENCHANTED = "isEnchanted";
     public static final String KEY_PROUD_SOUL = "ProudSoul";
     public static final String KEY_KILL_COUNT = "killCount";
     public static final String KEY_REPAIR_COUNT = "RepairCounter";
@@ -41,7 +43,7 @@ public enum BladeSwordType {
 
         if (isVariant(visual, "_seald") || flag(stack, KEY_SEALED)) {
             result.add(Sealed);
-        } else if (stack.isItemEnchanted()) {
+        } else if (stack.isItemEnchanted() || flag(stack, KEY_ENCHANTED)) {
             result.add(Enchanted);
             if (stack.hasDisplayName()) {
                 result.add(Bewitched);
