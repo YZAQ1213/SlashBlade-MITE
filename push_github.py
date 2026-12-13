@@ -74,7 +74,20 @@ def mode_of(commit, path):
     return out.split()[0] if out else "100644"
 
 
-def push(dry=False):
+def make_stable_branch(sha, name, tok, dry=False):
+    """把已经推到 main 的提交 sha 冻结成独立分支 stable-<name>（存在则更新）。"""
+    try:
+        call("GET", API + "/git/ref/heads/stable-" + name, tok=tok, dry=dry)
+        call("PATCH", API + "/git/refs/heads/stable-" + name, {"sha": sha, "force": True}, tok, dry)
+        print("稳定分支 stable-%s -> %s（更新）" % (name, sha[:7]))
+    except urllib.error.HTTPError as e:
+        if e.code not in (404, 422):
+            raise
+        call("POST", API + "/git/refs", {"ref": "refs/heads/stable-" + name, "sha": sha}, tok, dry)
+        print("稳定分支 stable-%s -> %s（新建）" % (name, sha[:7]))
+
+
+def push(dry=False, stable=None):
     tok = token()
     if not tok and not dry:
         print("缺少 token：设置环境变量 GITHUB_TOKEN 或写入 .github_token")
@@ -133,6 +146,8 @@ def push(dry=False):
     if not dry:
         with open(os.path.join(ROOT, ".push_state"), "w", encoding="utf-8") as fh:
             fh.write(commits[-1] + "\n")
+    if stable and not dry:
+        make_stable_branch(parent_remote, stable, tok, dry)
     print("已更新 %s/%s -> %s（本地基线 %s）" % (OWNER, BRANCH, parent_remote[:7], commits[-1][:7]))
     return 0
 

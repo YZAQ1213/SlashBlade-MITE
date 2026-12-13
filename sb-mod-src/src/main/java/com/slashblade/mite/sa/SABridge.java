@@ -22,6 +22,8 @@ import net.minecraft.World;
  * 这里不会生效 —— 目前目标环境是单人生存，够用。
  */
 public final class SABridge {
+    private static final org.apache.logging.log4j.Logger LOGGER =
+            org.apache.logging.log4j.LogManager.getLogger("slashblade-sa");
     /** 请求超过这个毫秒数就作废（防止某个请求因为刀被丢出而永远挂着）。 */
     private static final long TIMEOUT_MS = 3000L;
 
@@ -52,6 +54,7 @@ public final class SABridge {
             return;
         }
         PENDING.put(clientPlayer.getEntityName(), new Request(saId, just));
+        LOGGER.info("[sa] request sa={} just={} player={}", saId, just, clientPlayer.getEntityName());
     }
 
     /**
@@ -84,11 +87,10 @@ public final class SABridge {
             } else {
                 sa.doSpacialAttack(stack, player);
             }
-            System.out.println("[slashblade] SA " + sa.key() + " (" + sa.zhName() + ")"
-                    + (request.just ? " just" : "") + " by " + player.getEntityName());
+            LOGGER.info("[sa] fired {} ({}){} by {}", sa.key(), sa.zhName(),
+                    request.just ? " just" : "", player.getEntityName());
         } catch (RuntimeException e) {
-            System.out.println("[slashblade] SA " + sa.key() + " 执行失败: " + e);
-            e.printStackTrace();
+            LOGGER.error("[sa] " + sa.key() + " failed", e);
         }
     }
 }

@@ -309,6 +309,9 @@ public class ItemBlade extends ItemSword {
         if (player.worldObj.isRemote && stack != null && this.canUseSpecialAttack(stack, player)) {
             BladeCharge.press(player, this.getSpecialAttackId(stack));
         }
+        SlashBladeMiteMod.LOGGER.info("[slashblade-dbg] rmb remote={ stack={} canUse={} sa={}", player.worldObj.isRemote,
+                stack == null ? "null" : stack.getUnlocalizedName(), stack != null && this.canUseSpecialAttack(stack, player),
+                stack == null ? -1 : this.getSpecialAttackId(stack));
         return result;
     }
 
