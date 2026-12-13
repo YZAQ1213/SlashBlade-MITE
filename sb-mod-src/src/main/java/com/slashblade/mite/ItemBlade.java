@@ -301,6 +301,8 @@ public class ItemBlade extends ItemSword {
     @Override
     public boolean onItemRightClick(EntityPlayer player, float partialTick, boolean ctrlIsDown) {
         ItemStack stack = player.getHeldItemStack();
+        // 格挡窗口要在“正在蓄力就早退”之前刷新：按住右键时原版每 4 tick 会再进来一次
+        BladeGuard.press(player);
         // 已经在蓄力：右键按住期间不再重复起手，避免动作被打断
         if (BladeCharge.isCharging(player)) {
             return true;
@@ -341,6 +343,7 @@ public class ItemBlade extends ItemSword {
             if (world.isRemote) {
                 // 居合蓄力由 MinecraftTickMixin 每 tick 推进（客户端不会给手上的物品调 onUpdate）
             } else {
+                BladeGuard.tickServer(player);
                 SABridge.drainServer(stack, player, this.defaultSpecialAttack);
             }
         }

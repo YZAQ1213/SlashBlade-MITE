@@ -3,6 +3,7 @@ package com.slashblade.mite.mixin;
 import java.util.EnumSet;
 
 import com.slashblade.mite.BladeCombo;
+import com.slashblade.mite.BladeGuard;
 import com.slashblade.mite.BladeStyle;
 import com.slashblade.mite.BladeSwordType;
 import com.slashblade.mite.ItemBlade;
@@ -67,8 +68,18 @@ public class EntityPlayerAttackMixin {
         cir.setReturnValue(raw.floatValue() * (desired / base));
     }
 
-    @Inject(method = "attackEntityFrom(Lnet/minecraft/Damage;)Lnet/minecraft/EntityDamageResult;", at = @At("HEAD"))
+    /**
+     * 受伤：先判“见切り格挡”（1.7.10 JustGuard），挡住就直接让 attackEntityFrom 返回 null
+     * （MITE 里 null 就是取消伤害），挡不住才走风格掉点。
+     */
+    @Inject(method = "attackEntityFrom(Lnet/minecraft/Damage;)Lnet/minecraft/EntityDamageResult;", at = @At("HEAD"), cancellable = true)
     private void slashblade$onHurt(Damage damage, CallbackInfoReturnable<EntityDamageResult> cir) {
-        BladeStyle.onHurt((EntityPlayer) (Object) this);
+        EntityPlayer self = (EntityPlayer) (Object) this;
+        if (BladeGuard.tryGuard(self, damage)) {
+            cir.setReturnValue(null);
+            cir.cancel();
+            return;
+        }
+        BladeStyle.onHurt(self);
     }
 }

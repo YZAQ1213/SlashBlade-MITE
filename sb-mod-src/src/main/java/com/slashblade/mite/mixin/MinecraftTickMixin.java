@@ -1,6 +1,7 @@
 package com.slashblade.mite.mixin;
 
 import com.slashblade.mite.BladeCharge;
+import com.slashblade.mite.BladeGuard;
 import com.slashblade.mite.ItemBlade;
 
 import net.minecraft.EntityPlayer;
@@ -29,6 +30,7 @@ public abstract class MinecraftTickMixin {
             return;
         }
         EntityPlayer player = mc.thePlayer;
+        BladeGuard.tickClient(player);
         ItemStack stack = player.getHeldItemStack();
         if (stack == null || !(stack.getItem() instanceof ItemBlade)) {
             BladeCharge.reset(player);
