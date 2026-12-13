@@ -266,20 +266,10 @@ public final class BladeHandRenderer {
      * 在 hip 矩阵里画刀：有招式就“刀身挥出（带残影）+ 刀鞘留腰”，没有就整把收在鞘里。
      */
     private static void drawWithCombo(ItemBlade item, ItemStack stack, EntityLivingBase holder, float partialTicks) {
-        drawWithCombo(item, stack, holder, partialTicks, false);
-    }
-
-    /**
-     * @param firstPerson 第一人称时忽略招式变换：那个变换是为实体身体空间写的，
-     *                    放进摄像机空间会把刀甩到几十格外（画面上只剩远处一颗小刀）。
-     *                    蓄力火花画在刀鞘的刀镡上，所以只有走 hip 姿态才看得见。
-     */
-    private static void drawWithCombo(ItemBlade item, ItemStack stack, EntityLivingBase holder, float partialTicks,
-                                      boolean firstPerson) {
         if (DEMO) {
             BladeCombo.demo(stack, holder);
         }
-        BladeCombo.Seq combo = firstPerson ? BladeCombo.Seq.None : BladeCombo.getCombo(stack);
+        BladeCombo.Seq combo = BladeCombo.getCombo(stack);
         if (combo == BladeCombo.Seq.None) {
             GL11.glPushMatrix();
             partTransform();
@@ -288,10 +278,6 @@ public final class BladeHandRenderer {
             GL11.glPushMatrix();
             partTransform();
             drawSheath(item);
-            GL11.glPopMatrix();
-            GL11.glPushMatrix();
-            partTransform();
-            drawTsubaSparks(holder, partialTicks);
             GL11.glPopMatrix();
             drawChargeGlow(item, holder, partialTicks);
             return;
@@ -321,6 +307,17 @@ public final class BladeHandRenderer {
         GL11.glPushMatrix();
         partTransform();
         drawSheath(item);
+        GL11.glPopMatrix();
+    }
+
+    /**
+     * 蓄力火花：在 hip 姿态（刀鞘的刀镡处）画。招式正在挥刀时也照画 ——
+     * 火花提示的是“蓄力完成”，不该跟着挥砍跑掉，也不该因为没有招式才出现。
+     */
+    private static void drawChargeSparks(EntityLivingBase holder, float partialTicks) {
+        GL11.glPushMatrix();
+        partTransform();
+        drawTsubaSparks(holder, partialTicks);
         GL11.glPopMatrix();
     }
 
@@ -448,6 +445,7 @@ public final class BladeHandRenderer {
         setup((float) (packed % 65536), (float) (packed / 65536));
         hipTransform();
         drawWithCombo(item, stack, entity, partialTicks);
+        drawChargeSparks(entity, partialTicks);
         restore();
     }
 
@@ -476,7 +474,8 @@ public final class BladeHandRenderer {
         GL11.glRotatef(-25.0F, 0.9F, 0.1F, 0.0F);
         GL11.glScalef(1.2F, 1.0F, 1.0F);
         hipTransform();
-        drawWithCombo(item, held, player, partialTicks, true);
+        drawWithCombo(item, held, player, partialTicks);
+        drawChargeSparks(player, partialTicks);
         restore();
     }
 
