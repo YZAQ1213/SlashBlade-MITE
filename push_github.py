@@ -138,4 +138,14 @@ def push(dry=False):
 
 
 if __name__ == "__main__":
-    sys.exit(push(dry="--dry-run" in sys.argv))
+    # --stable 1.4  → 顺手把这次的提交冻结成 stable-1.4 分支（版本号区分稳定版）
+    stable = None
+    argv = sys.argv[1:]
+    if "--stable" in argv:
+        i = argv.index("--stable")
+        if i + 1 < len(argv):
+            stable = argv[i + 1]
+        else:
+            ver = os.path.join(ROOT, "VERSION")
+            stable = open(ver, encoding="utf-8").read().strip() if os.path.exists(ver) else None
+    sys.exit(push(dry="--dry-run" in argv, stable=stable))

@@ -1,6 +1,7 @@
+import sys
 import subprocess, os, glob, shutil
 
-def publish(note=None):
+def publish(note=None, stable=None):
     """构建成功后：有源码改动就提交，并尝试推送到 GitHub（token 缺失或网络不通只警告）。"""
     import datetime, sys
     def git(*a):
@@ -19,7 +20,10 @@ def publish(note=None):
         return
     head = git("log", "-1", "--format=%h %s").stdout.strip()
     print("[git] 已提交", head)
-    p = subprocess.run([sys.executable, os.path.join(ROOT, "push_github.py")],
+    pushcmd = [sys.executable, os.path.join(ROOT, "push_github.py")]
+    if stable:
+        pushcmd += ["--stable", stable]
+    p = subprocess.run(pushcmd,
                        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     tail = ((p.stdout or "") + (p.stderr or "")).strip().splitlines()
     print("[git] 推送", "失败:" if p.returncode != 0 else "完成:", " / ".join(tail[-3:]) if tail else "")
@@ -56,4 +60,4 @@ if r.returncode == 0:
     dst = os.path.join(MC, "mods", "slashblade-0.1.0.jar")
     shutil.copyfile(jar_path, dst)
     print("installed ->", dst, os.path.getsize(dst))
-    publish()
+    publish(stable=(sys.argv[sys.argv.index("--stable") + 1] if "--stable" in sys.argv and sys.argv.index("--stable") + 1 < len(sys.argv) else None))
