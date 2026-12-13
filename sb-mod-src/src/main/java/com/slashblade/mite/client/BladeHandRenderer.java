@@ -274,6 +274,7 @@ public final class BladeHandRenderer {
             GL11.glPushMatrix();
             partTransform();
             drawBlade(item);
+            drawTsubaSparks(holder, partialTicks);
             GL11.glPopMatrix();
             GL11.glPushMatrix();
             partTransform();
@@ -298,6 +299,10 @@ public final class BladeHandRenderer {
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, (float) Math.pow(0.5, blur));
             }
             drawBlade(item);
+            if (blur == 0) {
+                // 火花跟着**刀身**走：蓄力完成时刀可能正在挥出（Saya1），贴在刀镡上才对
+                drawTsubaSparks(holder, partialTicks);
+            }
             if (blur > 0) {
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             }
@@ -307,17 +312,6 @@ public final class BladeHandRenderer {
         GL11.glPushMatrix();
         partTransform();
         drawSheath(item);
-        GL11.glPopMatrix();
-    }
-
-    /**
-     * 蓄力火花：在 hip 姿态（刀鞘的刀镡处）画。招式正在挥刀时也照画 ——
-     * 火花提示的是“蓄力完成”，不该跟着挥砍跑掉，也不该因为没有招式才出现。
-     */
-    private static void drawChargeSparks(EntityLivingBase holder, float partialTicks) {
-        GL11.glPushMatrix();
-        partTransform();
-        drawTsubaSparks(holder, partialTicks);
         GL11.glPopMatrix();
     }
 
@@ -445,7 +439,6 @@ public final class BladeHandRenderer {
         setup((float) (packed % 65536), (float) (packed / 65536));
         hipTransform();
         drawWithCombo(item, stack, entity, partialTicks);
-        drawChargeSparks(entity, partialTicks);
         restore();
     }
 
@@ -475,7 +468,6 @@ public final class BladeHandRenderer {
         GL11.glScalef(1.2F, 1.0F, 1.0F);
         hipTransform();
         drawWithCombo(item, held, player, partialTicks);
-        drawChargeSparks(player, partialTicks);
         restore();
     }
 
