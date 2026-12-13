@@ -208,6 +208,9 @@ public class SlashBladeRegistry {
                     b.getReachBonus(),
                     b.getItemAttributeModifiers().get(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName()));
         }
+        SlashBladeMiteMod.LOGGER.info("[slashblade-debug] end of registry BLADES[0].itemID={} inst={} inListSame={} unloc={}",
+                BLADES[0].itemID, System.identityHashCode(BLADES[0]),
+                Item.itemsList[BLADES[0].itemID] == BLADES[0], BLADES[0].getUnlocalizedName());
     }
 
     @Subscribe
@@ -258,6 +261,10 @@ public class SlashBladeRegistry {
         ItemBlade item = new ItemBlade(nextId++, damage, durability, material, "model/" + texture);
         item.setUnlocalizedName("slashblade_" + texture);
         event.register(SlashBladeMiteMod.MOD_ID, "slashblade:" + texture, "slashblade_" + texture, item);
+        SlashBladeMiteMod.LOGGER.info("[slashblade-debug] blade {} itemID={} inst={} unloc={} sameInList={} mat0={}",
+                texture, item.itemID, System.identityHashCode(item), item.getUnlocalizedName(),
+                Item.itemsList[item.itemID] == item,
+                item.hasMaterial(material));
         item.setCreativeTab(tab);
         return item;
     }
