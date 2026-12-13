@@ -84,11 +84,6 @@ public final class BladeCharge {
         }
         if (!pressed || stack == null) {
             STATES.remove(player.getEntityName());
-            // TEMP DBG
-            org.apache.logging.log4j.LogManager.getLogger("slashblade").info("[sadb] release ticks=" + s.ticks
-                    + " canUse=" + canUse + " sa=" + s.saId + " stack=" + stack + " item="
-                    + (stack == null ? "null" : stack.getItem().getUnlocalizedName()) + " types="
-                    + BladeSwordType.of(stack));
             if (!pressed && s.ticks > READY_TICK && canUse) {
                 SABridge.request(player, s.saId, s.ticks < JUST_TICK);
             }
