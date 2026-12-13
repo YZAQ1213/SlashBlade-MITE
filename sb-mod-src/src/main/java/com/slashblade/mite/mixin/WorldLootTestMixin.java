@@ -2,6 +2,7 @@ package com.slashblade.mite.mixin;
 
 import net.minecraft.Damage;
 import net.minecraft.DamageSource;
+import net.minecraft.EntityLivingData;
 import net.minecraft.EntityPlayer;
 import net.minecraft.EntityZombie;
 import net.minecraft.World;
@@ -36,6 +37,7 @@ public class WorldLootTestMixin {
         if (phase < 6) {
             for (int i = 0; i < 15; i++) {
                 EntityZombie zombie = new EntityZombie(world);
+                zombie.onSpawnWithEgg((EntityLivingData) null);
                 zombie.setPosition(player.posX + R.nextDouble() * 6.0D - 3.0D, player.posY + 1.0D,
                         player.posZ + R.nextDouble() * 6.0D - 3.0D);
                 world.spawnEntityInWorld(zombie);
