@@ -4,9 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import net.minecraft.EntityPlayer;
-import net.minecraft.EnumParticle;
 import net.minecraft.ItemStack;
-import net.minecraft.World;
 
 import com.slashblade.mite.sa.SABridge;
 import com.slashblade.mite.sa.SAUtil;
