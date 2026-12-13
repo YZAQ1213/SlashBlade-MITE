@@ -131,6 +131,8 @@ public final class BladeCharge {
     private static void readyEffect(EntityPlayer player) {
         World world = player.worldObj;
         double[] p = tsuba(player);
+        System.err.println("[dbg] tsuba=" + p[0] + "," + p[1] + "," + p[2] + " posY=" + player.posY
+                + " yaw=" + player.rotationYaw + " pitch=" + player.rotationPitch);
         SAUtil.particlesStill(world, EnumParticle.fireworkSpark, p[0], p[1], p[2], 5, 0.10D);
         SAUtil.sound(player, "random.orb", 0.8F, 0.55F);
         SAUtil.sound(player, "random.click", 0.6F, 1.6F);
