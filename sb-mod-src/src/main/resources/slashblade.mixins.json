@@ -12,7 +12,6 @@
     "GuiRepairMixin",
     "ItemRendererMixin",
     "ItemStackDamageMixin",
-    "ItemStackQualityProbeMixin",
     "MinecraftTickMixin",
     "RenderItemMixin",
     "RenderManagerMixin",

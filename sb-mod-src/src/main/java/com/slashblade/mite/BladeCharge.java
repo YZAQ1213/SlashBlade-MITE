@@ -24,8 +24,6 @@ import com.slashblade.mite.sa.SAUtil;
  * 服务端在 {@code ItemBlade.onUpdate} 里 {@link SABridge#drainServer} 真正放技能。
  */
 public final class BladeCharge {
-    private static final org.apache.logging.log4j.Logger LOGGER =
-            org.apache.logging.log4j.LogManager.getLogger("slashblade-charge");
     /** 满蓄力（1.7.10 RequiredChargeTick 的等价物）。 */
     public static final int READY_TICK = 16;
     /** 满蓄力后这几 tick 内松手算“just”，伤害更高。 */
@@ -70,7 +68,6 @@ public final class BladeCharge {
             STATES.put(player.getEntityName(), s);
         }
         s.saId = saId;
-        LOGGER.info("[charge] press sa={} player={}", saId, player.getEntityName());
     }
 
     /**
@@ -89,7 +86,6 @@ public final class BladeCharge {
         }
         if (!pressed || stack == null) {
             STATES.remove(player.getEntityName());
-            LOGGER.info("[charge] release ticks={} canUse={} sa={}", s.ticks, canUse, s.saId);
             if (!pressed && s.ticks > READY_TICK && canUse) {
                 SABridge.request(player, s.saId, s.ticks < JUST_TICK);
             }
@@ -101,7 +97,6 @@ public final class BladeCharge {
         if (player.worldObj.isRemote) {
             if (!s.ready && s.ticks >= READY_TICK) {
                 s.ready = true;
-                LOGGER.info("[charge] READY ticks={} remote={}", s.ticks, player.worldObj.isRemote);
                 readyEffect(player);
             } else if (!s.ready && s.ticks > 4 && (s.ticks & 3) == 0) {
                 // 蓄力途中在刀鞘口攒一点灵气，读作“刀还没出鞘”

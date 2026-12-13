@@ -19,20 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftTickMixin {
-    private static int slashblade$n;
-
     @Inject(method = "runTick", at = @At("TAIL"))
     private void slashblade$chargeTick(CallbackInfo ci) {
-        if ((++slashblade$n % 20) == 0) {
-            Minecraft mc0 = (Minecraft) (Object) this;
-            EntityPlayer p0 = mc0.thePlayer;
-            ItemStack st0 = p0 == null ? null : p0.getHeldItemStack();
-            com.slashblade.mite.SlashBladeMiteMod.LOGGER.info("[slashblade-dbg] runTick n=" + slashblade$n
-                    + " screen=" + (mc0.currentScreen == null ? "null" : mc0.currentScreen.getClass().getSimpleName())
-                    + " held=" + (st0 == null ? "null" : st0.getItem().getClass().getName())
-                    + " isBlade=" + (st0 != null && st0.getItem() instanceof ItemBlade)
-                    + " charging=" + (p0 != null && com.slashblade.mite.BladeCharge.isCharging(p0)));
-        }
         Minecraft mc = (Minecraft) (Object) this;
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             if (mc.thePlayer != null) {
