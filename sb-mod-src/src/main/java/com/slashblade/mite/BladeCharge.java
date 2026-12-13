@@ -98,53 +98,15 @@ public final class BladeCharge {
             if (!s.ready && s.ticks >= READY_TICK) {
                 s.ready = true;
                 readyEffect(player);
-            } else if (!s.ready && s.ticks > 2) {
-                // 蓄力途中：贴着左手（刀鞘口）持续冒火星，读作“刀还没出鞘”
-                if ((s.ticks & 1) == 0) {
-                    handSpark(player);
-                }
             }
         }
     }
 
-    /** 左手（刀鞘口）坐标：左手侧 0.55、身前 0.30、离脚 0.95。 */
-    private static double[] hand(EntityPlayer player) {
-        double yaw = Math.toRadians(player.rotationYaw);
-        double fx = -Math.sin(yaw);
-        double fz = Math.cos(yaw);
-        double lx = Math.cos(yaw);
-        double lz = Math.sin(yaw);
-        return new double[]{
-                player.posX + lx * 0.55D + fx * 0.30D,
-                player.posY + 0.95D,
-                player.posZ + lz * 0.55D + fz * 0.30D
-        };
-    }
-
-    /** 在左手位置撒一把几乎不动的火星（crit 没有重力，速度给 0 就停在原地）。 */
-    private static void handSpark(EntityPlayer player) {
-        World world = player.worldObj;
-        double[] p = hand(player);
-        for (int i = 0; i < 3; ++i) {
-            world.spawnParticle(EnumParticle.crit,
-                    p[0] + (world.rand.nextDouble() - 0.5D) * 0.12D,
-                    p[1] + (world.rand.nextDouble() - 0.5D) * 0.12D,
-                    p[2] + (world.rand.nextDouble() - 0.5D) * 0.12D,
-                    0.0D, 0.0D, 0.0D);
-        }
-    }
-
     /**
-     * 满蓄力（收刀入鞘的瞬间）：刀镡处闪一簇 + 金属声。
+     * 满蓄力（收刀入鞘的瞬间）：只放金属声。
+     * 火花改由 BladeHandRenderer.drawTsubaSparks 直接画在刀镡上，跟着模型走、不会漂。
      */
     private static void readyEffect(EntityPlayer player) {
-        World world = player.worldObj;
-        double[] p = hand(player);
-        SAUtil.particlesStill(world, EnumParticle.crit, p[0], p[1], p[2], 16, 0.22D);
-        // TEMP 标定：三簇火分别在脚(0.1)/腰(1.0)/头顶(2.0)
-        SAUtil.particles(world, EnumParticle.flame, p[0], player.posY + 0.10D, p[2], 12, 0.25D);
-        SAUtil.particles(world, EnumParticle.flame, p[0], player.posY + 1.00D, p[2], 12, 0.25D);
-        SAUtil.particles(world, EnumParticle.flame, p[0], player.posY + 2.00D, p[2], 12, 0.25D);
         SAUtil.sound(player, "random.orb", 0.8F, 0.55F);
         SAUtil.sound(player, "random.click", 0.6F, 1.6F);
     }

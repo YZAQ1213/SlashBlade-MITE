@@ -11,6 +11,7 @@ import net.minecraft.ItemStack;
 import net.minecraft.Minecraft;
 import net.minecraft.OpenGlHelper;
 import net.minecraft.ResourceLocation;
+import net.minecraft.Tessellator;
 import org.lwjgl.opengl.GL11;
 
 /**
@@ -26,6 +27,7 @@ import org.lwjgl.opengl.GL11;
 public final class BladeHandRenderer {
     /** 每把刀各自的模型（按 obj 文件名缓存）与贴图（按贴图相对路径缓存）。 */
     private static final java.util.Map<String, ObjModel> MODELS = new java.util.HashMap<String, ObjModel>();
+    private static final ResourceLocation PARTICLES = new ResourceLocation("textures/particle/particles.png");
     private static final java.util.Map<String, ResourceLocation> TEXTURES =
             new java.util.HashMap<String, ResourceLocation>();
     /** 只在新刀第一次渲染时打一行诊断日志。 */
@@ -267,6 +269,10 @@ public final class BladeHandRenderer {
             partTransform();
             drawSheath(item);
             GL11.glPopMatrix();
+            GL11.glPushMatrix();
+            partTransform();
+            drawTsubaSparks(holder, partialTicks);
+            GL11.glPopMatrix();
             drawChargeGlow(item, holder, partialTicks);
             return;
         }
@@ -296,6 +302,68 @@ public final class BladeHandRenderer {
         partTransform();
         drawSheath(item);
         GL11.glPopMatrix();
+    }
+
+    /**
+     * 蓄力火花：画在刀镡（模型原点、x≈0 处）附近的一小簇星芒。
+     * 它跟着渲染矩阵走，所以永远贴在刀上，不会像粒子那样被初速度带跑。
+     * 三向各画一遍平面，从任何角度看都有正对镜头的面。
+     */
+    private static void drawTsubaSparks(EntityLivingBase holder, float partialTicks) {
+        if (!(holder instanceof EntityPlayer)) {
+            return;
+        }
+        EntityPlayer player = (EntityPlayer) holder;
+        int ticks = BladeCharge.ticks(player);
+        if (ticks <= 3) {
+            return;
+        }
+        boolean ready = ticks >= BladeCharge.READY_TICK;
+        Minecraft.getMinecraft().getTextureManager().bindTexture(PARTICLES);
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GL11.glDepthMask(false);
+        float t = (float) player.ticksExisted + partialTicks;
+        int count = ready ? 7 : 4;
+        // particles.png 是 128x128 / 每格 8px；“星芒”在纹理索引 160
+        double u0 = (160 % 16) / 16.0D;
+        double v0 = (160 / 16) / 16.0D;
+        double du = 1.0D / 16.0D;
+        Tessellator tess = Tessellator.instance;
+        tess.startDrawingQuads();
+        for (int i = 0; i < count; ++i) {
+            double phase = (double) t * 0.42D + (double) i * 2.399D;
+            double px = Math.sin(phase * 1.7D) * 3.2D;
+            double py = Math.cos(phase * 1.33D + (double) i) * 3.2D;
+            double pz = Math.sin(phase * 1.13D + (double) i * 0.7D) * 3.2D;
+            double size = (ready ? 10.0D : 7.0D) * (0.75D + 0.45D * Math.sin(phase * 2.7D + 1.1D));
+            if (size < 1.5D) {
+                size = 1.5D;
+            }
+            float alpha = (float) (0.45D + 0.45D * Math.sin(phase * 2.1D));
+            if (alpha < 0.0F) {
+                alpha = 0.0F;
+            }
+            float cr = ready ? 1.0F : 0.85F;
+            float cg = ready ? 0.95F : 0.95F;
+            float cb = ready ? 0.7F : 1.0F;
+            tess.setColorRGBA_F(cr, cg, cb, alpha);
+            for (int plane = 0; plane < 3; ++plane) {
+                double[] c = plane == 0
+                        ? new double[]{px - size, py - size, pz, px + size, py - size, pz, px + size, py + size, pz, px - size, py + size, pz}
+                        : plane == 1
+                        ? new double[]{px - size, py, pz - size, px + size, py, pz - size, px + size, py, pz + size, px - size, py, pz + size}
+                        : new double[]{px, py - size, pz - size, px, py + size, pz - size, px, py + size, pz + size, px, py - size, pz + size};
+                tess.addVertexWithUV(c[0], c[1], c[2], u0, v0 + du);
+                tess.addVertexWithUV(c[3], c[4], c[5], u0 + du, v0 + du);
+                tess.addVertexWithUV(c[6], c[7], c[8], u0 + du, v0);
+                tess.addVertexWithUV(c[9], c[10], c[11], u0, v0);
+            }
+        }
+        tess.draw();
+        GL11.glPopAttrib();
     }
 
     /**
