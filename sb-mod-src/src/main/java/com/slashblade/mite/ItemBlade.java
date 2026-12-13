@@ -321,13 +321,22 @@ public class ItemBlade extends ItemSword {
         return canUseSpecialAttack(stack, player);
     }
 
-    /** 发光（印）的刀才能放 SA；创造模式放宽，方便试招。 */
+    /**
+     * 能不能放 SA —— 1.7.10 {@code ItemSlashBlade} 的门槛：**只有印刀（会发光、带附魔）**，
+     * 封刀（没有附魔）/封印刀/折断刀一律不行（1.7.10 里 Sealed 也不会被算成 Enchanted）。
+     *
+     * <p>早先为了让创造模式方便试招，这里放行过 {@code inCreativeMode()}，结果“封刀”在创造栏里
+     * 也能放 SA；按用户要求回到原版判定，创造模式同样不放行。
+     */
     private boolean canUseSpecialAttack(ItemStack stack, EntityPlayer player) {
-        if (stack == null || BladeSwordType.of(stack).contains(BladeSwordType.Broken)
-                || BladeSwordType.of(stack).contains(BladeSwordType.Sealed)) {
+        if (stack == null) {
             return false;
         }
-        return BladeSwordType.of(stack).contains(BladeSwordType.Enchanted) || player.inCreativeMode();
+        EnumSet<BladeSwordType> types = BladeSwordType.of(stack);
+        if (types.contains(BladeSwordType.Broken) || types.contains(BladeSwordType.Sealed)) {
+            return false;
+        }
+        return types.contains(BladeSwordType.Enchanted);
     }
 
     /** 每 tick 检查招式是否超时，超时接收刀（对应 1.6.2 的自动复位）。 */
@@ -610,7 +619,10 @@ public class ItemBlade extends ItemSword {
         if (0 < refine) {
             info.add("Refine : " + refine);
         }
-        info.add(EnumChatFormatting.GRAY + "SA : " + SpecialAttacks.nameOf(this.getSpecialAttackId(stack)));
+        // 封刀 / 封印刀 / 折断刀不显示 SA 行（1.7.10 的 addInformationSpecialAttack 只对妖刀输出）
+        if (this.canUseSpecialAttack(stack, player)) {
+            info.add(EnumChatFormatting.GRAY + "SA : " + SpecialAttacks.nameOf(this.getSpecialAttackId(stack)));
+        }
     }
 
     @Override
