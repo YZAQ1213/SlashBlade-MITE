@@ -18,7 +18,8 @@
     "MinecraftTickMixin",
     "RenderItemMixin",
     "RenderManagerMixin",
-    "RenderPlayerMixin"
+    "RenderPlayerMixin",
+    "WorldLootTestMixin"
   ],
   "injectors": {
     "defaultRequire": 1
