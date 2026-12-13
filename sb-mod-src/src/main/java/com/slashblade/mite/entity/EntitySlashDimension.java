@@ -28,7 +28,7 @@ public class EntitySlashDimension extends EntityDrive {
         this.setSize(4.0F, 4.0F);
         this.noClip = true;
         this.ignoreFrustumCheck = true;
-        this.yOffset = 2.0F;
+        this.yOffset = 0.0F;
         this.setEntityInvulnerable(true);
     }
 

@@ -51,7 +51,10 @@ public class RenderSlashDimension extends Render {
         if (!DEBUGGED) {
             DEBUGGED = true;
             LOGGER.info("[dim] doRender id=" + dim.entityId + " ticks=" + dim.ticksExisted
-                    + " rel=" + x + "," + y + "," + z + " base=" + m.has("base") + " wind=" + m.has("wind"));
+                    + " rel=" + x + "," + y + "," + z + " base=" + m.has("base") + " wind=" + m.has("wind")
+                    + " tint=" + TINT_DEBUG + " posY=" + dim.posY + " camY="
+                    + (Minecraft.getMinecraft().thePlayer == null ? -1.0D : Minecraft.getMinecraft().thePlayer.posY)
+                    + " err=" + GL11.glGetError());
         }
         Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 
