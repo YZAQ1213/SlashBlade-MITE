@@ -105,35 +105,33 @@ public final class BladeCharge {
         }
     }
 
-    /** 鞘口坐标：身体前方 0.55 格、离脚 1.05 格（第三人称也在刀鞘位置附近）。 */
-    private static double[] scabbard(EntityPlayer player) {
-        double dx = -Math.sin(Math.toRadians(player.rotationYaw));
-        double dz = Math.cos(Math.toRadians(player.rotationYaw));
+    /** 刀镡（护手）坐标：身体前方 0.55 格、右手侧 0.30 格、离脚 1.20 格。 */
+    private static double[] tsuba(EntityPlayer player) {
+        double yaw = Math.toRadians(player.rotationYaw);
+        double fx = -Math.sin(yaw);
+        double fz = Math.cos(yaw);
+        double rx = Math.cos(yaw);
+        double rz = Math.sin(yaw);
         return new double[]{
-                player.posX + dx * 0.55D,
-                player.posY + 1.05D,
-                player.posZ + dz * 0.55D
+                player.posX + fx * 0.55D + rx * 0.30D,
+                player.posY + 1.20D,
+                player.posZ + fz * 0.55D + rz * 0.30D
         };
     }
 
     private static void glow(EntityPlayer player, int count, double spread) {
-        double[] p = scabbard(player);
-        SAUtil.particles(player.worldObj, EnumParticle.enchantmenttable, p[0], p[1], p[2], count, spread);
+        double[] p = tsuba(player);
+        SAUtil.particles(player.worldObj, EnumParticle.fireworkSpark, p[0], p[1], p[2], count, spread);
     }
 
-    /** 满蓄力：鞘口爆一小簇粒子 + 金属声，提示“可以松手了”。 */
+    /**
+     * 满蓄力（收刀入鞘的瞬间）：刀镡处闪 3~5 颗烟花火箭尾迹 + 金属声。
+     * 原版用 enchantmenttable 符号，这里按用户要求换成 fireworkSpark（烟花尾迹）。
+     */
     private static void readyEffect(EntityPlayer player) {
         World world = player.worldObj;
-        double[] p = scabbard(player);
-        SAUtil.particles(world, EnumParticle.enchantmenttable, p[0], p[1], p[2], 14, 0.3D);
-        SAUtil.particles(world, EnumParticle.crit, p[0], p[1], p[2], 6, 0.18D);
-        // 第一人称时鞘口在视野下方、容易被刀挡住，再在视线前方补一簇，保证“松手前必看得见”
-        double dx = -Math.sin(Math.toRadians(player.rotationYaw)) * 1.15D;
-        double dz = Math.cos(Math.toRadians(player.rotationYaw)) * 1.15D;
-        SAUtil.particles(world, EnumParticle.enchantmenttable, player.posX + dx, player.posY + 1.45D,
-                player.posZ + dz, 10, 0.35D);
-        SAUtil.particles(world, EnumParticle.flame, player.posX + dx, player.posY + 1.35D,
-                player.posZ + dz, 4, 0.12D);
+        double[] p = tsuba(player);
+        SAUtil.particles(world, EnumParticle.fireworkSpark, p[0], p[1], p[2], 5, 0.10D);
         SAUtil.sound(player, "random.orb", 0.8F, 0.55F);
         SAUtil.sound(player, "random.click", 0.6F, 1.6F);
     }

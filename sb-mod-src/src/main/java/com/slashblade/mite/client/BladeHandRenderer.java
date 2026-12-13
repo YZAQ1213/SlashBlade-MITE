@@ -1,5 +1,6 @@
 package com.slashblade.mite.client;
 
+import com.slashblade.mite.BladeCharge;
 import com.slashblade.mite.BladeCombo;
 import com.slashblade.mite.BladeVisuals;
 import com.slashblade.mite.ItemBlade;
@@ -266,6 +267,7 @@ public final class BladeHandRenderer {
             partTransform();
             drawSheath(item);
             GL11.glPopMatrix();
+            drawChargeGlow(item, holder, partialTicks);
             return;
         }
         float progress = progress(holder, combo, partialTicks);
@@ -294,6 +296,47 @@ public final class BladeHandRenderer {
         partTransform();
         drawSheath(item);
         GL11.glPopMatrix();
+    }
+
+    /**
+     * 蓄满能量后的“附魔流光壳”：整把刀（刀身 + 刀鞘 + 刀柄）外面再画一层加法混合的模型，
+     * 颜色随时间在色相环上流动，做出原版附魔光效包裹剑身的效果。
+     */
+    private static void drawChargeGlow(ItemBlade item, EntityLivingBase holder, float partialTicks) {
+        if (!(holder instanceof EntityPlayer)) {
+            return;
+        }
+        EntityPlayer player = (EntityPlayer) holder;
+        if (BladeCharge.ticks(player) < BladeCharge.READY_TICK) {
+            return;
+        }
+        String name = item == null ? null : item.getBladeVisualName();
+        ObjModel m = model(BladeVisuals.obj(name));
+        if (m == null) {
+            return;
+        }
+        bindTexture(item);
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GL11.glDepthMask(false);
+        float t = (float) player.ticksExisted + partialTicks;
+        float hue = (t * 0.012F) % 1.0F;
+        java.awt.Color color = java.awt.Color.getHSBColor(hue, 0.75F, 1.0F);
+        float alpha = 0.30F + 0.12F * (float) Math.sin((double) t * 0.45D);
+        GL11.glColor4f(color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F, alpha);
+        GL11.glPushMatrix();
+        partTransform();
+        GL11.glScalef(1.05F, 1.05F, 1.05F);
+        m.renderPart(isBroken(item) ? "blade_damaged" : "blade");
+        if (!isNoScabbard(item)) {
+            m.renderPart("sheath");
+        }
+        GL11.glPopMatrix();
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glPopAttrib();
     }
 
     /** 第三人称：在玩家实体模型空间里画腰间的刀。 */
