@@ -135,6 +135,10 @@ public final class BladeCharge {
                 "[dbg] tsuba=" + p[0] + "," + p[1] + "," + p[2] + " posY=" + player.posY
                 + " yaw=" + player.rotationYaw + " pitch=" + player.rotationPitch);
         SAUtil.particlesStill(world, EnumParticle.fireworkSpark, p[0], p[1], p[2], 5, 0.10D);
+        // TEMP 标定：灰烟分别放在脚(0.05)、镡(1.02)、头顶(2.0)，确认渲染高度到底对应哪个 y
+        SAUtil.particlesStill(world, EnumParticle.largeexplode, p[0], player.posY + 0.05D, p[2], 1, 0.0D);
+        SAUtil.particlesStill(world, EnumParticle.largeexplode, p[0], player.posY + 1.02D, p[2], 1, 0.0D);
+        SAUtil.particlesStill(world, EnumParticle.largeexplode, p[0], player.posY + 2.00D, p[2], 1, 0.0D);
         SAUtil.sound(player, "random.orb", 0.8F, 0.55F);
         SAUtil.sound(player, "random.click", 0.6F, 1.6F);
     }
