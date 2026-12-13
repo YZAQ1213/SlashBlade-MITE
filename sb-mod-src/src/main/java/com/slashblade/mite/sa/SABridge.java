@@ -7,6 +7,8 @@ import net.minecraft.EntityPlayer;
 import net.minecraft.ItemStack;
 import net.minecraft.World;
 
+import com.slashblade.mite.ItemBlade;
+
 /**
  * 客户端 → 服务端的 SA 请求中转。
  *
@@ -76,6 +78,11 @@ public final class SABridge {
             return;
         }
         if (player.isDead || !player.isEntityAlive()) {
+            return;
+        }
+        // 服务端再验一次：封刀 / 封印刀 / 折断刀不能放 SA（客户端放行判定之外的第二道闸）
+        if (!(stack.getItem() instanceof ItemBlade)
+                || !((ItemBlade) stack.getItem()).canUseSpecialAttackNow(stack, player)) {
             return;
         }
         int saId = request.saId >= 0 ? request.saId : defaultSa;
