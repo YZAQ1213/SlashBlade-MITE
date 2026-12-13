@@ -165,9 +165,7 @@ public class BladeRecipes {
         // ============================================================
         // 艾德曼工作台
         // ============================================================
-        // 折断的阎魔刀（临时配方；将来改为末影龙掉落）
-        shaped(event, b[25], true, "A A", " C ",
-                'A', adamantium, 'C', crystal);
+        // 折断的阎魔刀没有配方：只能打末影龙，龙蛋上方出现（见 BladeLoot）
         // 魔剑「阎魔刀」：折断的阎魔刀 + 耀魂结晶×4 + 艾德曼锭×4
         shaped(event, b[24], true, "CAC", "AXA", "CAC",
                 'C', crystal, 'A', adamantium, 'X', new ItemStack(b[25]));

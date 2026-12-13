@@ -6,8 +6,11 @@
   "target": "DEFAULT",
   "mixins": [
     "CraftingManagerMixin",
+    "EntityDragonLootMixin",
     "EntityItemMixin",
     "EntityPlayerAttackMixin",
+    "EntityRemovalLootMixin",
+    "EntityZombieEquipMixin",
     "GuiIngameMixin",
     "GuiRepairMixin",
     "ItemRendererMixin",
