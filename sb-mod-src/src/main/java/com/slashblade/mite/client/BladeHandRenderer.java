@@ -30,7 +30,7 @@ public final class BladeHandRenderer {
     private static final ResourceLocation PARTICLES = new ResourceLocation("textures/particle/particles.png");
 
     /** 满蓄力提示火花只闪这么多 tick（用户要求：闪一下即可）。 */
-    private static final int SPARK_FLASH_TICKS = 5;
+    private static final int SPARK_FLASH_TICKS = 60;
 
 
     /** 火花簇在模型空间的中心：刀镡交界处（刀身沿 -X 延伸，所以往 -X 偏）。 */
