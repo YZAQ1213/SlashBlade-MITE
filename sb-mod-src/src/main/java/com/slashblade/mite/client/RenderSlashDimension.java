@@ -78,8 +78,10 @@ public class RenderSlashDimension extends Render {
 
         Color col = new Color(color);
         float[] hsb = Color.RGBtoHSB(col.getRed(), col.getGreen(), col.getBlue(), null);
-        int baseColor = Color.getHSBColor(0.5F + hsb[0], hsb[1], 0.2F).getRGB() & 0xFFFFFF;
-        baseColor |= (int) (0x66 * baseAlpha) << 24;
+        // 反向减法要“减掉”光才显黑，所以光源色必须够亮：亮度 0.9、饱和 0.35 的高光色
+        Color tint = Color.getHSBColor(0.5F + hsb[0], 0.35F, 0.9F);
+        int baseColor = (tint.getRed() << 16) | (tint.getGreen() << 8) | tint.getBlue();
+        baseColor |= (int) (0xCC * baseAlpha) << 24;
 
         GL11.glTranslated(x, y, z);
         GL11.glScalef(0.01F, 0.01F, 0.01F);
@@ -143,7 +145,8 @@ public class RenderSlashDimension extends Render {
             double offsetTicks = ticks + offset;
             double progress = (offsetTicks % motionLen) / motionLen;
             double rad = Math.PI * 2.0D * progress;
-            setColor((color & 0xFFFFFF) | ((int) Math.min(0.0D, 255.0D * Math.sin(rad))) << 24);
+            setColor((color & 0xFFFFFF)
+                    | ((int) (255.0D * Math.max(0.0D, Math.sin(rad))) << 24));
 
             double windScale = 0.4D + progress;
             GL11.glScaled(windScale, windScale, windScale);

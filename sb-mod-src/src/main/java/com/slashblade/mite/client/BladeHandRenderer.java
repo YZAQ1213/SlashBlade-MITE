@@ -325,16 +325,20 @@ public final class BladeHandRenderer {
         float t = (float) player.ticksExisted + partialTicks;
         float hue = (t * 0.012F) % 1.0F;
         java.awt.Color color = java.awt.Color.getHSBColor(hue, 0.75F, 1.0F);
-        float alpha = 0.30F + 0.12F * (float) Math.sin((double) t * 0.45D);
-        GL11.glColor4f(color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F, alpha);
-        GL11.glPushMatrix();
-        partTransform();
-        GL11.glScalef(1.05F, 1.05F, 1.05F);
-        m.renderPart(isBroken(item) ? "blade_damaged" : "blade");
-        if (!isNoScabbard(item)) {
-            m.renderPart("sheath");
+        float alpha = 0.55F + 0.18F * (float) Math.sin((double) t * 0.45D);
+        for (int layer = 0; layer < 2; layer++) {
+            GL11.glColor4f(color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F,
+                    layer == 0 ? alpha : 0.18F);
+            GL11.glPushMatrix();
+            partTransform();
+            float scale = layer == 0 ? 1.04F : 1.16F;
+            GL11.glScalef(scale, scale, scale);
+            m.renderPart(isBroken(item) ? "blade_damaged" : "blade");
+            if (!isNoScabbard(item)) {
+                m.renderPart("sheath");
+            }
+            GL11.glPopMatrix();
         }
-        GL11.glPopMatrix();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPopAttrib();
     }
