@@ -19,8 +19,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftTickMixin {
+    private static int slashblade$n;
+
     @Inject(method = "runTick", at = @At("TAIL"))
     private void slashblade$chargeTick(CallbackInfo ci) {
+        if ((++slashblade$n % 40) == 0) {
+            com.slashblade.mite.SlashBladeMiteMod.LOGGER.info("[slashblade-dbg] runTick n={} screen={} player={} charging={}",
+                    slashblade$n, ((Minecraft) (Object) this).currentScreen,
+                    ((Minecraft) (Object) this).thePlayer != null,
+                    ((Minecraft) (Object) this).thePlayer != null && com.slashblade.mite.BladeCharge.isCharging(((Minecraft) (Object) this).thePlayer));
+        }
         Minecraft mc = (Minecraft) (Object) this;
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             if (mc.thePlayer != null) {
