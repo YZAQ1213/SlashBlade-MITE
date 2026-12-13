@@ -346,8 +346,6 @@ public class ItemBlade extends ItemSword {
             } else {
                 SABridge.drainServer(stack, player, this.defaultSpecialAttack);
             }
-        } else if (world.isRemote) {
-            BladeCharge.reset(player);
         }
         // 妖刀自修是“放在快捷栏里就生效”，不要求拿在手上（1.7.10 :1698-1755）
         if (!world.isRemote && 0 <= slot && slot < 9) {
