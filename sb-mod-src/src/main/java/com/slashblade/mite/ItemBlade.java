@@ -317,6 +317,11 @@ public class ItemBlade extends ItemSword {
 
     /** 松手走 {@link BladeCharge#tick}（MITE-ITE 劫持了 itemInUse，这里不参与）。 */
 
+    /** 给 {@code MinecraftTickMixin} 用：现在能不能蓄力放 SA。 */
+    public boolean canUseSpecialAttackNow(ItemStack stack, EntityPlayer player) {
+        return canUseSpecialAttack(stack, player);
+    }
+
     /** 发光（印）的刀才能放 SA；创造模式放宽，方便试招。 */
     private boolean canUseSpecialAttack(ItemStack stack, EntityPlayer player) {
         if (stack == null || BladeSwordType.of(stack).contains(BladeSwordType.Broken)
@@ -337,8 +342,7 @@ public class ItemBlade extends ItemSword {
         if (isHeld) {
             BladeCombo.tick(stack, world, player);
             if (world.isRemote) {
-                // 居合蓄力：客户端自己数 tick，松手时登记 SA 请求
-                BladeCharge.tick(player, stack, isUseKeyDown(), this.canUseSpecialAttack(stack, player));
+                // 居合蓄力由 MinecraftTickMixin 每 tick 推进（客户端不会给手上的物品调 onUpdate）
             } else {
                 SABridge.drainServer(stack, player, this.defaultSpecialAttack);
             }

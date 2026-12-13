@@ -13,6 +13,7 @@
     "ItemRendererMixin",
     "ItemStackDamageMixin",
     "ItemStackQualityProbeMixin",
+    "MinecraftTickMixin",
     "RenderItemMixin",
     "RenderManagerMixin",
     "RenderPlayerMixin"
