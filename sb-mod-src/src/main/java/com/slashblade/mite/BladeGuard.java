@@ -3,6 +3,8 @@ package com.slashblade.mite;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.logging.log4j.LogManager;
+
 import net.minecraft.Damage;
 import net.minecraft.DamageSource;
 import net.minecraft.EntityPlayer;
@@ -45,6 +47,8 @@ public final class BladeGuard {
     public static final int HOLD_TICKS = 5;
 
     private static final Map<String, State> STATES = new HashMap<String, State>();
+
+    private static final org.apache.logging.log4j.Logger LOG = LogManager.getLogger("slashblade");
 
     private BladeGuard() {
     }
@@ -143,6 +147,8 @@ public final class BladeGuard {
         state.lastPosY = player.posY + (player.onGround ? 0.5D : 0.0D);
         state.holdTicks = HOLD_TICKS;
         state.chargeStart = 0L;
+        LOG.info("[guard] " + player.getEntityName() + " blocked " + player.hurtResistantTime
+                + " onGround=" + player.onGround + " y=" + state.lastPosY);
         // 连招：地面 Saya2 / 空中 Iai（1.6.2 JustGuard 的写法），松手正好接反手一刀
         NBTTagCompound tag = stack.getTagCompound();
         if (tag != null) {
