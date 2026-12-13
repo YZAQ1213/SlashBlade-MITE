@@ -326,7 +326,7 @@ public final class BladeHandRenderer {
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         GL11.glDepthMask(false);
         float t = (float) player.ticksExisted + partialTicks;
-        int count = ready ? 7 : 4;
+        int count = ready ? 10 : 6;
         // particles.png 是 128x128 / 每格 8px；“星芒”在纹理索引 160
         double u0 = (160 % 16) / 16.0D;
         double v0 = (160 / 16) / 16.0D;
@@ -335,10 +335,10 @@ public final class BladeHandRenderer {
         tess.startDrawingQuads();
         for (int i = 0; i < count; ++i) {
             double phase = (double) t * 0.42D + (double) i * 2.399D;
-            double px = Math.sin(phase * 1.7D) * 3.2D;
-            double py = Math.cos(phase * 1.33D + (double) i) * 3.2D;
-            double pz = Math.sin(phase * 1.13D + (double) i * 0.7D) * 3.2D;
-            double size = (ready ? 10.0D : 7.0D) * (0.75D + 0.45D * Math.sin(phase * 2.7D + 1.1D));
+            double px = Math.sin(phase * 1.7D) * 5.5D;
+            double py = Math.cos(phase * 1.33D + (double) i) * 5.5D;
+            double pz = Math.sin(phase * 1.13D + (double) i * 0.7D) * 5.5D;
+            double size = (ready ? 32.0D : 20.0D) * (0.75D + 0.45D * Math.sin(phase * 2.7D + 1.1D));
             if (size < 1.5D) {
                 size = 1.5D;
             }
@@ -346,9 +346,9 @@ public final class BladeHandRenderer {
             if (alpha < 0.0F) {
                 alpha = 0.0F;
             }
-            float cr = ready ? 1.0F : 0.85F;
-            float cg = ready ? 0.95F : 0.95F;
-            float cb = ready ? 0.7F : 1.0F;
+            float cr = ready ? 1.0F : 0.75F;
+            float cg = ready ? 0.9F : 0.9F;
+            float cb = ready ? 0.6F : 1.0F;
             tess.setColorRGBA_F(cr, cg, cb, alpha);
             for (int plane = 0; plane < 3; ++plane) {
                 double[] c = plane == 0
