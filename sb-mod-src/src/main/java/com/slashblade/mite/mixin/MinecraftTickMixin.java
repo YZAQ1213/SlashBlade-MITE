@@ -6,8 +6,6 @@ import com.slashblade.mite.ItemBlade;
 import net.minecraft.EntityPlayer;
 import net.minecraft.ItemStack;
 import net.minecraft.Minecraft;
-import net.minecraft.ServerPlayer;
-import net.minecraft.server.MinecraftServer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,20 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftTickMixin {
-    private static boolean slashblade$tfTested;
-
     @Inject(method = "runTick", at = @At("TAIL"))
     private void slashblade$chargeTick(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
-        // 临时：验证暮色维度跨维度兼容（-Dslashblade.tf.test=1）
-        if (!slashblade$tfTested && System.getProperty("slashblade.tf.test") != null) {
-            MinecraftServer server = MinecraftServer.getServer();
-            if (server != null && !server.getConfigurationManager().playerEntityList.isEmpty()) {
-                slashblade$tfTested = true;
-                ((ServerPlayer) server.getConfigurationManager().playerEntityList.get(0)).travelToDimension(7);
-                System.out.println("[tftest] travelToDimension(7) requested");
-            }
-        }
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
             if (mc.thePlayer != null) {
                 BladeCharge.reset(mc.thePlayer);
