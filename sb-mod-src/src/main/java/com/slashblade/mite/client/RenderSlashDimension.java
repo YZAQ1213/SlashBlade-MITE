@@ -20,10 +20,6 @@ import net.minecraft.ResourceLocation;
  * 原版用 GL_FUNC_REVERSE_SUBTRACT + 加色混合做出“把周围的光吸掉”的黑洞观感。
  */
 public class RenderSlashDimension extends Render {
-    private static final org.apache.logging.log4j.Logger LOGGER =
-            org.apache.logging.log4j.LogManager.getLogger("slashblade");
-    private static boolean DEBUGGED;
-    private static final boolean TINT_DEBUG = Boolean.getBoolean("slashblade.dim.tint");
     private static ObjModel model;
     private static ResourceLocation texture;
 
@@ -48,14 +44,6 @@ public class RenderSlashDimension extends Render {
             return;
         }
         EntitySlashDimension dim = (EntitySlashDimension) entity;
-        if (!DEBUGGED) {
-            DEBUGGED = true;
-            LOGGER.info("[dim] doRender id=" + dim.entityId + " ticks=" + dim.ticksExisted
-                    + " rel=" + x + "," + y + "," + z + " base=" + m.has("base") + " wind=" + m.has("wind")
-                    + " tint=" + TINT_DEBUG + " posY=" + dim.posY + " camY="
-                    + (Minecraft.getMinecraft().thePlayer == null ? -1.0D : Minecraft.getMinecraft().thePlayer.posY)
-                    + " err=" + GL11.glGetError());
-        }
         Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 
         GL11.glPushMatrix();
@@ -89,22 +77,6 @@ public class RenderSlashDimension extends Render {
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
 
         setColor(baseColor);
-        if (TINT_DEBUG) {
-            GL11.glDisable(GL11.GL_TEXTURE_2D);
-            GL11.glDisable(GL11.GL_BLEND);
-            GL11.glColor4f(1.0F, 0.0F, 1.0F, 1.0F);
-            GL11.glPushMatrix();
-            for (int i = 0; i < 5; ++i) {
-                GL11.glScaled(0.95D, 0.95D, 0.95D);
-                m.renderPart("base");
-            }
-            GL11.glPopMatrix();
-            GL11.glEnable(GL11.GL_TEXTURE_2D);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glPopAttrib();
-            GL11.glPopMatrix();
-            return;
-        }
         // 球心：用普通 alpha 混合把场景压暗成一颗“洞”，白天黑夜都读得出来
         // （原版用反向减法，过于依赖屏幕亮度，这里改成不依赖 GL14 的稳定做法）
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);

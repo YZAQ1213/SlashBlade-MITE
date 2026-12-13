@@ -129,8 +129,6 @@ public final class BladeCharge {
      * 原版用 enchantmenttable 符号，这里按用户要求换成 fireworkSpark（烟花尾迹）。
      */
     private static void readyEffect(EntityPlayer player) {
-        org.apache.logging.log4j.LogManager.getLogger("slashblade")
-                .info("[charge] ready ticks=" + ticks(player) + " remote=" + player.worldObj.isRemote);
         World world = player.worldObj;
         double[] p = tsuba(player);
         SAUtil.particles(world, EnumParticle.fireworkSpark, p[0], p[1], p[2], 5, 0.10D);
