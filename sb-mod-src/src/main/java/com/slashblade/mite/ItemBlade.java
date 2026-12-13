@@ -6,7 +6,6 @@ import java.util.Random;
 
 import net.minecraft.Block;
 import net.minecraft.CreativeTabs;
-import net.minecraft.Damage;
 import net.minecraft.DamageSource;
 import net.minecraft.Enchantment;
 import net.minecraft.Entity;
@@ -304,10 +303,6 @@ public class ItemBlade extends ItemSword {
         ItemStack stack = player.getHeldItemStack();
         // 格挡窗口要在“正在蓄力就早退”之前刷新：按住右键时原版每 4 tick 会再进来一次
         BladeGuard.press(player);
-        // TEMP 自测：-Dslashblade.guard.selftest=1 时右键立刻自伤一次，用来验证见切り窗口
-        if (System.getProperty("slashblade.guard.selftest") != null && !player.worldObj.isRemote) {
-            player.attackEntityFrom(new Damage(DamageSource.causeMobDamage(player), 1.0F));
-        }
         // 已经在蓄力：右键按住期间不再重复起手，避免动作被打断
         if (BladeCharge.isCharging(player)) {
             return true;
