@@ -9,30 +9,27 @@ import net.minecraft.EnumQuality;
 import net.minecraft.Item;
 import net.minecraft.ItemStack;
 
-/**
- * 临时调试：定位读存档时 setQuality(null) 崩溃的物品。
- * 见 crash-2026-12-13_08.06.02-server.txt（EnumQuality.isHigherThan NPE）。
- */
+/** 临时调试：定位读存档时 setQuality 崩溃的物品（getMaxQuality 返回 null）。 */
 @Mixin(ItemStack.class)
 public abstract class ItemStackQualityProbeMixin {
+    private static final org.apache.logging.log4j.Logger PROBE =
+            org.apache.logging.log4j.LogManager.getLogger("slashblade-probe");
+
     @Inject(method = "setQuality", at = @At("HEAD"))
     private void slashblade$probeQuality(EnumQuality q, CallbackInfoReturnable<ItemStack> cir) {
         ItemStack self = (ItemStack) (Object) this;
         Item it = self.getItem();
-        if (q != null || it == null || !it.hasQuality()) {
-            return;
-        }
-        EnumQuality max = null;
-        try {
-            max = it.getMaxQuality();
-        } catch (Throwable t) {
-            System.out.println("QUALITY_PROBE exception " + t);
-        }
-        if (max == null) {
-            System.out.println("QUALITY_PROBE hit itemID=" + it.itemID
-                    + " cls=" + it.getClass().getName()
-                    + " unloc=" + it.getUnlocalizedName()
-                    + " display=" + it.getItemDisplayName(self));
+        PROBE.info("setQuality called q={} item={} cls={} unloc={} hasQ={}", q,
+                it == null ? "null" : Integer.valueOf(it.itemID),
+                it == null ? "null" : it.getClass().getName(),
+                it == null ? "null" : it.getUnlocalizedName(),
+                it != null && it.hasQuality());
+        if (it != null && it.hasQuality()) {
+            try {
+                PROBE.info("  -> maxQuality={} defaultQuality={}", it.getMaxQuality(), it.getDefaultQuality());
+            } catch (Throwable t) {
+                PROBE.info("  -> quality lookup threw {}", t.toString());
+            }
         }
     }
 }
