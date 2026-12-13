@@ -25,6 +25,8 @@ _*
 # 推送凭据与状态
 .push_state
 .github_token
+# 发布整理产物（发行包，不入库）
+dist/
 # 第三方备份
 backup/
 *.bundle
