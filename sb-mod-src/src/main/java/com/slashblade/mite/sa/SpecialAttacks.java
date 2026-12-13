@@ -493,7 +493,6 @@ public final class SpecialAttacks {
             SAUtil.sound(player, "mob.endermen.portal", 0.6F, 0.8F);
             // 1.7.10：EntitySlashDimension —— 黑洞球体 + 5 条旋臂 + 把周围生物吸向中心
             EntitySlashDimension.spawn(player.worldObj, player, x, y, z, damage, 20);
-            org.apache.logging.log4j.LogManager.getLogger("slashblade").info("[dim] spawn at " + x + "," + y + "," + z);
         }
     }
 }

@@ -75,10 +75,6 @@ public class ItemBlade extends ItemSword {
 
     public ItemBlade(int itemId, float baseDamage, int maxDurability, Material material, String modelTexture) {
         super(itemId, material);
-        SlashBladeMiteMod.LOGGER.info("[slashblade-debug] ctor itemId=" + itemId + " itemID=" + this.itemID
-                        + " material=" + this.bladeMaterialOrUnknown(material) + " inst=" + System.identityHashCode(this)
-                        + " inListSame=" + (Item.itemsList[this.itemID] == this),
-                new Throwable("ctor caller"));
         this.baseDamage = baseDamage;
         this.bladeDurability = maxDurability;
         this.modelTexture = modelTexture;

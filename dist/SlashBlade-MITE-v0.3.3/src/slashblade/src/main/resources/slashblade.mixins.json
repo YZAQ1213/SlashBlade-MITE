@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.slashblade.mite.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "target": "DEFAULT",
+  "mixins": [
+    "CraftingManagerMixin",
+    "EntityDragonLootMixin",
+    "EntityItemMixin",
+    "EntityPlayerAttackMixin",
+    "EntityRemovalLootMixin",
+    "EntityZombieEquipMixin",
+    "GuiIngameMixin",
+    "GuiRepairMixin",
+    "ItemRendererMixin",
+    "ItemStackDamageMixin",
+    "MinecraftTickMixin",
+    "RenderItemMixin",
+    "RenderManagerMixin",
+    "RenderPlayerMixin",
+    "ServerPlayerTravelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

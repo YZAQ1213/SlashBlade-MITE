@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "slashblade",
+  "version": "0.1.0",
+  "name": "拔刀剑 MITE 移植",
+  "description": "将 SlashBlade 1.6.2 的刀与耀魂材料按 MITE 材质阶梯重新映射后注册进游戏；居合/技能/耀魂锻造与 3D 模型渲染暂缓。",
+  "authors": [
+    "MITEbuildmod"
+  ],
+  "contact": {
+    "homepage": "https://minecraftistooeasy.github.io/"
+  },
+  "license": "CC0-1.0",
+  "icon": "assets/slashblade/icon.png",
+  "environment": "*",
+  "mixins": [
+    "slashblade.mixins.json"
+  ],
+  "entrypoints": {
+    "main": [
+      "com.slashblade.mite.SlashBladeMiteMod"
+    ]
+  },
+  "depends": {
+    "fishmodloader": ">=3.4.0",
+    "rusted_iron_core": ">=1.6.0",
+    "minecraft": "1.6.4-mite",
+    "java": ">=17"
+  }
+}

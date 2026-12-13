@@ -20,7 +20,7 @@ public class SlashBladeMiteMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info("[slashblade] BUILD-MARKER-0827 初始化（物品 + 贴图 + 数值）...");
+        LOGGER.info("[slashblade] 初始化：物品 + 贴图 + 数值");
         ModResourceManager.addResourcePackDomain(MOD_ID);
         MITEEvents.MITE_EVENT_BUS.register(new SlashBladeRegistry());
         MITEEvents.MITE_EVENT_BUS.register(new BladeRecipes());

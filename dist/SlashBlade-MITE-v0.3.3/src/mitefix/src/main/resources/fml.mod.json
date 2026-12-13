@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "mitefix",
+  "version": "1.0.0",
+  "name": "MITE 崩溃修复",
+  "description": "修补 MITE 1.6.4 内置指令直接 Integer.valueOf(substring) 导致的 NumberFormatException 崩服问题。",
+  "authors": [
+    "MITEbuildmod"
+  ],
+  "license": "CC0-1.0",
+  "environment": "*",
+  "mixins": [
+    "mitefix.mixins.json"
+  ],
+  "entrypoints": {
+    "main": [
+      "com.mitefix.MiteFixMod"
+    ]
+  },
+  "depends": {
+    "fishmodloader": ">=3.4.0",
+    "minecraft": "1.6.4-mite",
+    "java": ">=17"
+  }
+}
