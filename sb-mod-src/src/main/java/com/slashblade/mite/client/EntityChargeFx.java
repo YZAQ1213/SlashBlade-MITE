@@ -32,7 +32,7 @@ public class EntityChargeFx extends EntityFX {
         this.offsetUp = offsetUp;
         this.jitter = jitter;
         this.particleMaxAge = Math.max(1, life);
-        this.particleScale = 0.55F;
+        this.particleScale = 2.0F;
         this.noClip = true;
         this.setParticleTextureIndex(160); // particles.png 里的四角星（与 fireworkSpark 同款）
         this.setRBGColorF(0.80F, 0.95F, 1.00F);

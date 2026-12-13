@@ -119,7 +119,7 @@ public final class BladeCharge {
         }
         for (int i = 0; i < count; ++i) {
             mc.effectRenderer.addEffect(new EntityChargeFx(player.worldObj, player,
-                    0.55D, 0.30D, 0.95D, jitter, life));
+                    0.0D, 0.0D, 3.00D, jitter, life));
         }
         if ((player.ticksExisted & 15) == 0) {
             org.apache.logging.log4j.LogManager.getLogger("slashblade").info(
