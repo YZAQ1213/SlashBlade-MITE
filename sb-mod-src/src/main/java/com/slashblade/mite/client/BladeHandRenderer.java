@@ -32,6 +32,9 @@ public final class BladeHandRenderer {
     /** 满蓄力提示火花只闪这么多 tick（用户要求：闪一下即可）。 */
     private static final int SPARK_FLASH_TICKS = 5;
 
+    /** 临时调试：记录第一人称是否被调用、蓄力/招式状态。 */
+    private static boolean DEBUG_FP = true;
+
     /** 火花簇在模型空间的中心：刀镡交界处（刀身沿 -X 延伸，所以往 -X 偏）。 */
     private static final double SPARK_X = -8.0D;
 
@@ -452,6 +455,11 @@ public final class BladeHandRenderer {
             return;
         }
         ItemBlade item = (ItemBlade) held.getItem();
+        if (DEBUG_FP && (player.ticksExisted % 4) == 0) {
+            org.apache.logging.log4j.LogManager.getLogger("slashblade-fp").info("[fp] ticks="
+                    + BladeCharge.ticks(player) + " combo=" + BladeCombo.getCombo(held)
+                    + " held=" + held.getItem().getClass().getSimpleName());
+        }
         report(item, true);
         // 第一人称与 vanilla 手部一致：满亮度（240,240 是 lightmap 的最大坐标）
         setup(240.0F, 240.0F);

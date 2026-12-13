@@ -1,6 +1,11 @@
 import sys
 import subprocess, os, glob, shutil
 
+try:
+    sys.stdout.reconfigure(errors="replace")   # 控制台是 GBK，javac 报错里偶发非 GBK 字符
+except Exception:
+    pass
+
 def publish(note=None, stable=None):
     """构建成功后：有源码改动就提交，并尝试推送到 GitHub（token 缺失或网络不通只警告）。"""
     import datetime, sys
