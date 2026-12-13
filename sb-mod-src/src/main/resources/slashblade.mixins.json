@@ -18,7 +18,8 @@
     "MinecraftTickMixin",
     "RenderItemMixin",
     "RenderManagerMixin",
-    "RenderPlayerMixin"
+    "RenderPlayerMixin",
+    "ServerPlayerTravelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
