@@ -102,6 +102,8 @@ public final class ObjModel {
                 }
                 out.put(e.getKey(), arr);
             }
+            org.apache.logging.log4j.LogManager.getLogger("slashblade").info(
+                    "[obj] " + path + " v=" + vs.size() + " vt=" + ts.size() + " groups=" + out.keySet());
             return new ObjModel(va, ta, out);
         } catch (Throwable t) {
             System.out.println("[slashblade] OBJ load failed: " + t);

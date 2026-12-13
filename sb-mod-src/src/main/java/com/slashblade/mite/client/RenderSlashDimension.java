@@ -20,6 +20,9 @@ import net.minecraft.ResourceLocation;
  * 原版用 GL_FUNC_REVERSE_SUBTRACT + 加色混合做出“把周围的光吸掉”的黑洞观感。
  */
 public class RenderSlashDimension extends Render {
+    private static final org.apache.logging.log4j.Logger LOGGER =
+            org.apache.logging.log4j.LogManager.getLogger("slashblade");
+    private static boolean DEBUGGED;
     private static ObjModel model;
     private static ResourceLocation texture;
 
@@ -44,6 +47,11 @@ public class RenderSlashDimension extends Render {
             return;
         }
         EntitySlashDimension dim = (EntitySlashDimension) entity;
+        if (!DEBUGGED) {
+            DEBUGGED = true;
+            LOGGER.info("[dim] doRender id=" + dim.entityId + " ticks=" + dim.ticksExisted
+                    + " rel=" + x + "," + y + "," + z + " base=" + m.has("base") + " wind=" + m.has("wind"));
+        }
         Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 
         GL11.glPushMatrix();
@@ -93,7 +101,7 @@ public class RenderSlashDimension extends Render {
             float wave = (dim.ticksExisted + (ticks / 3.0F * i) + partial) % ticks;
             double waveScale = 1.0D + 0.03D * wave;
             GL11.glScaled(waveScale, waveScale, waveScale);
-            setColor((baseColor & 0xFFFFFF) | ((int) (0x88F * ((ticks - wave) / ticks)) << 24));
+            setColor((baseColor & 0xFFFFFF) | ((int) (0x88 * ((ticks - wave) / ticks)) << 24));
             m.renderPart("base");
             GL11.glPopMatrix();
         }
