@@ -1,12 +1,19 @@
 package com.slashblade.mite.sa;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Random;
 
+import com.slashblade.mite.BladeStyle;
 import com.slashblade.mite.BladeSwordType;
+import com.slashblade.mite.entity.EntityDrive;
 import com.slashblade.mite.entity.EntityPhantomSword;
 import com.slashblade.mite.entity.EntitySlashDimension;
 
 import net.minecraft.AxisAlignedBB;
+import net.minecraft.Entity;
 import net.minecraft.EntityLivingBase;
 import net.minecraft.EntityPlayer;
 import net.minecraft.EnumParticle;
@@ -272,10 +279,22 @@ public final class SpecialAttacks {
     }
 
     /**
-     * 最大赌博：1.7.10 specialattack.MaximumBet —— 12 道金色剑气从头顶落下，
-     * 覆盖身边一圈（原版由 EntityMaximumBetManager 逐个落下）。
+     * 最大赌博：1.7.10 {@code specialattack.MaximumBet} + {@code EntityMaximumBetManager}。
+     *
+     * <p>原版是把玩家定格，用 SlashEdge / ReturnEdge 两套 combo 各做一次大范围判定
+     * （64×32 的盒子、清弹幕、rank≥5 才吃放大器）。这里按同样的骨架做成**有锁敌、有三段机制**的赌局：
+     * <ol>
+     *   <li><b>锁敌</b>：锁定 16 格内最近的至多 6 个目标（按距离排序），剑气直接斩向他们，不是无脑绕圈；</li>
+     *   <li><b>三段裁决</b>：斩首（0.6×）→ 横断（0.9×）→ 落雷（1.4×），每段都是真伤害；</li>
+     *   <li><b>赌博</b>：每段独立掷骰，命中「大当たり」该段 ×1.8（概率 25% + 5%×rank）；
+     *       三段全中 → 满贯，在目标脚下再炸一次 AoE。</li>
+     * </ol>
+     * 没有目标时退化成朝视线方向的空挥（三道剑气 + 身前 AoE），不会白放。
      */
     static class MaximumBet extends SpecialAttackBase {
+        /** 三段倍率：斩首 / 横断 / 落雷。 */
+        private static final float[] RATIO = new float[]{0.6F, 0.9F, 1.4F};
+
         MaximumBet() {
             super("maximumbet", "最大赌博", 20);
         }
@@ -283,19 +302,130 @@ public final class SpecialAttacks {
         @Override
         public void doSpacialAttack(ItemStack stack, EntityPlayer player) {
             SAUtil.paySoul(stack, player, this.proudSoulCost(), 10);
-            float damage = SAUtil.amplified(stack, 0.6F);
-            SAUtil.sound(player, "random.explode", 0.5F, 1.4F);
             World world = player.worldObj;
             Random rand = world.rand;
-            for (int i = 0; i < 12; ++i) {
-                double angle = Math.PI * 2.0D * (double) i / 12.0D;
-                double radius = 1.5D + rand.nextDouble() * 2.5D;
-                double x = player.posX + Math.cos(angle) * radius;
-                double z = player.posZ + Math.sin(angle) * radius;
-                com.slashblade.mite.entity.EntityDrive.spawnAt(world, player, x,
-                        player.posY + 4.0D + rand.nextDouble() * 1.5D, z, 0.0F, 90.0F,
-                        damage, false, 45.0F, 0.5F, 30, COLOR_GAMBLE);
+            int rank = BladeStyle.rank(player);
+            float base = SAUtil.amplified(stack, 0.6F);
+            if (rank >= 5) {
+                // 1.7.10：rank 5 以上才吃 AttackAmplifier，这里给固定的 +50%
+                base *= 1.5F;
             }
+            SAUtil.sound(player, "random.explode", 0.5F, 1.4F);
+
+            List<EntityLivingBase> targets = lockOn(player, 16.0D, 6);
+            if (targets.isEmpty()) {
+                this.emptySwing(player, base, rank, rand);
+                return;
+            }
+
+            for (int ti = 0; ti < targets.size(); ++ti) {
+                EntityLivingBase target = targets.get(ti);
+                if (target == null || !target.isEntityAlive()) {
+                    continue;
+                }
+                double tx = target.posX;
+                double ty = target.posY;
+                double tz = target.posZ;
+                // 锁敌标记：目标脚下一圈紫黑气
+                SAUtil.particles(world, EnumParticle.portal_nether, tx, ty + 0.9D, tz, 10, 1.4D);
+
+                int jackpots = 0;
+                for (int w = 0; w < 3; ++w) {
+                    boolean jackpot = rand.nextFloat() < (0.25F + 0.05F * (float) rank);
+                    if (jackpot) {
+                        ++jackpots;
+                    }
+                    float damage = base * RATIO[w] * (jackpot ? 1.8F : 1.0F);
+                    SAUtil.hurt(player, target, damage, true);
+                    this.spawnWave(player, target, w, damage, jackpot);
+                }
+                // 赌运反馈：满贯 = 三段全中，脚下炸开
+                if (jackpots == 3) {
+                    SAUtil.particles(world, EnumParticle.flame, tx, ty + 1.0D, tz, 24, 2.0D);
+                    SAUtil.particles(world, EnumParticle.crit, tx, ty + 1.2D, tz, 18, 1.8D);
+                    SAUtil.sound(player, "mob.wither.spawn", 0.35F, 1.8F);
+                    SAUtil.aoe(player, AxisAlignedBB.getBoundingBox(tx - 2.0D, ty - 1.0D, tz - 2.0D,
+                            tx + 2.0D, ty + 2.5D, tz + 2.0D), base * 1.2F, true);
+                }
+            }
+        }
+
+        /** 单段剑气：越高越晚落下，形成三段节奏（w=0 斩首最高最快，w=2 落雷从玩家上方甩出）。 */
+        private void spawnWave(EntityPlayer player, EntityLivingBase target, int w, float damage, boolean jackpot) {
+            World world = player.worldObj;
+            double tx = target.posX;
+            double tz = target.posZ;
+            int color = jackpot ? COLOR_GAMBLE : COLOR_DRIVE;
+            if (w == 2) {
+                // 落雷：从玩家头顶斜砸向目标
+                double dx = tx - player.posX;
+                double dy = (target.posY + 0.9D) - (player.posY + (double) player.getEyeHeight());
+                double dz = tz - player.posZ;
+                double horizontal = Math.sqrt(dx * dx + dz * dz);
+                float yaw = (float) (Math.atan2(-dx, dz) * 180.0D / Math.PI);
+                float pitch = (float) (Math.atan2(dy, Math.max(horizontal, 0.001D)) * 180.0D / Math.PI);
+                EntityDrive.spawnAt(world, player, player.posX, player.posY + (double) player.getEyeHeight() + 0.35D,
+                        player.posZ, yaw, pitch, damage, false, 0.0F, 1.15F, 16, color);
+                return;
+            }
+            double startY = target.posY + 1.2D + 3.0D * (double) (1 - w) + 1.0D;
+            float pitch = w == 0 ? 90.0F : 62.0F;
+            EntityDrive.spawnAt(world, player, tx, startY, tz, (float) (w == 0 ? 0.0F : 45.0F), pitch,
+                    damage, false, 90.0F - 45.0F * (float) w, 0.55F, 14, color);
+        }
+
+        /** 无目标：朝视线方向空挥三道剑气，并结算身前一小片 AoE。 */
+        private void emptySwing(EntityPlayer player, float base, int rank, Random rand) {
+            World world = player.worldObj;
+            Vec3 look = player.getLookVec();
+            if (look == null) {
+                return;
+            }
+            for (int w = 0; w < 3; ++w) {
+                boolean jackpot = rand.nextFloat() < (0.25F + 0.05F * (float) rank);
+                EntityDrive.spawnAt(world, player, player.posX,
+                        player.posY + (double) player.getEyeHeight() - 0.2D, player.posZ,
+                        player.rotationYaw, player.rotationPitch + (float) (w * 6 - 6),
+                        base * RATIO[w] * (jackpot ? 1.8F : 1.0F), false, 90.0F - 45.0F * (float) w,
+                        0.9F + 0.25F * (float) w, 12, jackpot ? COLOR_GAMBLE : COLOR_DRIVE);
+            }
+            double x = player.posX + look.xCoord * 2.5D;
+            double y = player.getEyePosY() + look.yCoord * 2.5D;
+            double z = player.posZ + look.zCoord * 2.5D;
+            SAUtil.aoe(player, AxisAlignedBB.getBoundingBox(x - 2.5D, y - 1.5D, z - 2.5D,
+                    x + 2.5D, y + 1.5D, z + 2.5D), base * 1.2F, true);
+        }
+
+        /** 锁敌：范围内活着的生物按距离排序，取最近的前 max 个。 */
+        private static List<EntityLivingBase> lockOn(EntityPlayer player, double range, int max) {
+            World world = player.worldObj;
+            List<EntityLivingBase> found = new ArrayList<EntityLivingBase>();
+            AxisAlignedBB box = AxisAlignedBB.getBoundingBox(player.posX - range, player.posY - range * 0.5D,
+                    player.posZ - range, player.posX + range, player.posY + range * 0.5D, player.posZ + range);
+            @SuppressWarnings("unchecked")
+            List<Entity> list = world.getEntitiesWithinAABB(EntityLivingBase.class, box);
+            for (int i = 0; i < list.size(); ++i) {
+                EntityLivingBase living = (EntityLivingBase) list.get(i);
+                if (living == player || !living.isEntityAlive()) {
+                    continue;
+                }
+                if (player.getDistanceSqToEntity(living) > range * range) {
+                    continue;
+                }
+                found.add(living);
+            }
+            Collections.sort(found, new Comparator<EntityLivingBase>() {
+                @Override
+                public int compare(EntityLivingBase a, EntityLivingBase b) {
+                    double da = player.getDistanceSqToEntity(a);
+                    double db = player.getDistanceSqToEntity(b);
+                    return da < db ? -1 : (da > db ? 1 : 0);
+                }
+            });
+            if (found.size() > max) {
+                return new ArrayList<EntityLivingBase>(found.subList(0, max));
+            }
+            return found;
         }
     }
 

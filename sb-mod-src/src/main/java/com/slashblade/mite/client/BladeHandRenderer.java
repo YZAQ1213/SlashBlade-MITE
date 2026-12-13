@@ -28,6 +28,15 @@ public final class BladeHandRenderer {
     /** 每把刀各自的模型（按 obj 文件名缓存）与贴图（按贴图相对路径缓存）。 */
     private static final java.util.Map<String, ObjModel> MODELS = new java.util.HashMap<String, ObjModel>();
     private static final ResourceLocation PARTICLES = new ResourceLocation("textures/particle/particles.png");
+
+    /** 满蓄力提示火花只闪这么多 tick（用户要求：闪一下即可）。 */
+    private static final int SPARK_FLASH_TICKS = 5;
+
+    /** 火花簇在模型空间的中心：刀镡交界处（刀身沿 -X 延伸，所以往 -X 偏）。 */
+    private static final double SPARK_X = -8.0D;
+
+    /** 火花簇的抖动半径（模型单位）。 */
+    private static final double SPARK_JITTER = 6.0D;
     private static final java.util.Map<String, ResourceLocation> TEXTURES =
             new java.util.HashMap<String, ResourceLocation>();
     /** 只在新刀第一次渲染时打一行诊断日志。 */
@@ -305,7 +314,8 @@ public final class BladeHandRenderer {
     }
 
     /**
-     * 蓄力火花：画在刀镡（模型原点、x≈0 处）附近的一小簇星芒。
+     * 蓄力火花：满蓄力那一刻在**刀镡交界处**（模型 x≈{@link #SPARK_X}，刀身沿 -X 延伸）闪一小簇星芒，
+     * 只持续 {@link #SPARK_FLASH_TICKS} tick，当“已经可以放 SA”的提示。
      * 它跟着渲染矩阵走，所以永远贴在刀上，不会像粒子那样被初速度带跑。
      * 三向各画一遍平面，从任何角度看都有正对镜头的面。
      */
@@ -315,10 +325,10 @@ public final class BladeHandRenderer {
         }
         EntityPlayer player = (EntityPlayer) holder;
         int ticks = BladeCharge.ticks(player);
-        if (ticks <= 3) {
+        int sinceReady = ticks - BladeCharge.READY_TICK;
+        if (sinceReady < 0 || sinceReady >= SPARK_FLASH_TICKS) {
             return;
         }
-        boolean ready = ticks >= BladeCharge.READY_TICK;
         Minecraft.getMinecraft().getTextureManager().bindTexture(PARTICLES);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         GL11.glDisable(GL11.GL_LIGHTING);
@@ -328,7 +338,7 @@ public final class BladeHandRenderer {
         // 关掉深度测试：火花在腰侧，从背后看会被自己身体挡掉；加法混合的柔光穿过去更好读
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         float t = (float) player.ticksExisted + partialTicks;
-        int count = ready ? 8 : 5;
+        int count = 8;
         // particles.png 是 128x128 / 每格 8px；“星芒”在纹理索引 160
         double u0 = (160 % 16) / 16.0D;
         double v0 = (160 / 16) / 16.0D;
@@ -337,10 +347,10 @@ public final class BladeHandRenderer {
         tess.startDrawingQuads();
         for (int i = 0; i < count; ++i) {
             double phase = (double) t * 0.42D + (double) i * 2.399D;
-            double px = Math.sin(phase * 1.7D) * 9.0D;
-            double py = Math.cos(phase * 1.33D + (double) i) * 9.0D;
-            double pz = Math.sin(phase * 1.13D + (double) i * 0.7D) * 9.0D;
-            double size = (ready ? 44.0D : 27.0D) * (0.75D + 0.45D * Math.sin(phase * 2.7D + 1.1D));
+            double px = SPARK_X + Math.sin(phase * 1.7D) * SPARK_JITTER;
+            double py = Math.cos(phase * 1.33D + (double) i) * SPARK_JITTER;
+            double pz = Math.sin(phase * 1.13D + (double) i * 0.7D) * SPARK_JITTER;
+            double size = 34.0D * (0.75D + 0.45D * Math.sin(phase * 2.7D + 1.1D));
             if (size < 1.5D) {
                 size = 1.5D;
             }
@@ -348,9 +358,9 @@ public final class BladeHandRenderer {
             if (alpha < 0.0F) {
                 alpha = 0.0F;
             }
-            float cr = ready ? 1.0F : 0.75F;
-            float cg = ready ? 0.9F : 0.9F;
-            float cb = ready ? 0.6F : 1.0F;
+            float cr = 1.0F;
+            float cg = 0.9F;
+            float cb = 0.6F;
             tess.setColorRGBA_F(cr, cg, cb, alpha);
             for (int plane = 0; plane < 3; ++plane) {
                 double[] c = plane == 0

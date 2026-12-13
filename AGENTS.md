@@ -40,6 +40,8 @@ python launch_bg.py                                          # 约 80 秒到主�
 - `block/BlockBladeStand` + `TileEntityBladeStand`：刀挂台方块（横置半格 / 竖置 1.5 格）
 - `entity/EntityStuckBlade`：插地刀实体（右键拾取；客户端按 dataWatcher 判可交互，服务端才用 bladeStack）
 - `client/RenderStuckBlade`、`BladeHandRenderer`、`BladeStandRenderer`：渲染（OBJ 模型在 assets/slashblade/model）
+- 蓄力火花**不是粒子**：`BladeHandRenderer.drawTsubaSparks` 在刀镡（模型原点）处用 Tessellator 画加法混合星芒，
+  跟着渲染矩阵走所以永远贴刀；坐标不用另算（世界粒子会被 EntityFX 的 +0.1 初速度和遮挡带偏/藏起来）
 - mixin 7 个：CraftingManager / EntityPlayerAttack / GuiIngame / GuiRepair / ItemRenderer / ItemStackDamage / RenderPlayer (+EntityItem/RenderManager)
 
 ## 调试开关
