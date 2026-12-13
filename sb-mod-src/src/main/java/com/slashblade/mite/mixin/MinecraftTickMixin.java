@@ -22,18 +22,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public abstract class MinecraftTickMixin {
     private static boolean slashblade$tfTested;
+    private static int slashblade$tfTestPhase;
 
     @Inject(method = "runTick", at = @At("TAIL"))
     private void slashblade$chargeTick(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
         String tfTest = System.getProperty("slashblade.tf.test");
-        if (!slashblade$tfTested && tfTest != null) {
+        if (tfTest != null) {
             MinecraftServer server = MinecraftServer.getServer();
             if (server != null && !server.getConfigurationManager().playerEntityList.isEmpty()) {
-                slashblade$tfTested = true;
-                int id = Integer.parseInt(tfTest);
-                ((ServerPlayer) server.getConfigurationManager().playerEntityList.get(0)).travelToDimension(id);
-                System.out.println("[tftest] travelToDimension(" + id + ") requested");
+                ServerPlayer sp = (ServerPlayer) server.getConfigurationManager().playerEntityList.get(0);
+                if (slashblade$tfTestPhase == 0 && !slashblade$tfTested) {
+                    slashblade$tfTested = true;
+                    slashblade$tfTestPhase = 1;
+                    int id = Integer.parseInt(tfTest);
+                    sp.travelToDimension(id);
+                    System.out.println("[tftest] phase1 travelToDimension(" + id + ") requested");
+                } else if (slashblade$tfTestPhase == 1 && sp.dimension == Integer.parseInt(tfTest)) {
+                    slashblade$tfTestPhase = 2;
+                    sp.travelToDimension(0);
+                    System.out.println("[tftest] phase2 travelToDimension(0) from dim=" + sp.dimension);
+                }
             }
         }
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
