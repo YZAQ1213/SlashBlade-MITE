@@ -1,8 +1,12 @@
 package com.slashblade.mite.mixin;
 
 import com.slashblade.mite.client.RenderDrive;
+import com.slashblade.mite.client.RenderPhantomSword;
+import com.slashblade.mite.client.RenderSlashDimension;
 import com.slashblade.mite.client.RenderStuckBlade;
 import com.slashblade.mite.entity.EntityDrive;
+import com.slashblade.mite.entity.EntityPhantomSword;
+import com.slashblade.mite.entity.EntitySlashDimension;
 import com.slashblade.mite.entity.EntityStuckBlade;
 
 import net.minecraft.Entity;
@@ -30,8 +34,24 @@ public class RenderManagerMixin {
     @Unique
     private static final RenderStuckBlade slashblade$stuckBladeRenderer = new RenderStuckBlade();
 
+    @Unique
+    private static final RenderSlashDimension slashblade$slashDimensionRenderer = new RenderSlashDimension();
+
+    @Unique
+    private static final RenderPhantomSword slashblade$phantomSwordRenderer = new RenderPhantomSword();
+
     @Inject(method = "getEntityRenderObject", at = @At("HEAD"), cancellable = true)
     private void slashblade$driveRenderObject(Entity entity, CallbackInfoReturnable<Render> cir) {
+        if (entity instanceof EntitySlashDimension) {
+            slashblade$slashDimensionRenderer.setRenderManager((RenderManager) (Object) this);
+            cir.setReturnValue(slashblade$slashDimensionRenderer);
+            return;
+        }
+        if (entity instanceof EntityPhantomSword) {
+            slashblade$phantomSwordRenderer.setRenderManager((RenderManager) (Object) this);
+            cir.setReturnValue(slashblade$phantomSwordRenderer);
+            return;
+        }
         if (entity instanceof EntityDrive) {
             slashblade$driveRenderer.setRenderManager((RenderManager) (Object) this);
             cir.setReturnValue(slashblade$driveRenderer);

@@ -29,9 +29,9 @@ public class EntityDrive extends EntityLiving implements IAnimals {
     private static final int DW_DIMENSION = 23;
     private static final int DW_COLOR = 24;
 
-    private Entity thrower;
-    private float attackLevel = 1.0F;
-    private final List<Entity> alreadyHit = new ArrayList<Entity>();
+    protected Entity thrower;
+    protected float attackLevel = 1.0F;
+    protected final List<Entity> alreadyHit = new ArrayList<Entity>();
 
     public EntityDrive(World world) {
         super(world);

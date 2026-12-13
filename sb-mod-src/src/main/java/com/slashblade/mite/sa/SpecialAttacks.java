@@ -3,6 +3,8 @@ package com.slashblade.mite.sa;
 import java.util.Random;
 
 import com.slashblade.mite.BladeSwordType;
+import com.slashblade.mite.entity.EntityPhantomSword;
+import com.slashblade.mite.entity.EntitySlashDimension;
 
 import net.minecraft.AxisAlignedBB;
 import net.minecraft.EntityLivingBase;
@@ -43,6 +45,8 @@ public final class SpecialAttacks {
     public static final int COLOR_SAKURA = 0xFF6699;
     /** 最大赌博的金色。 */
     public static final int COLOR_GAMBLE = 0xFFD24A;
+    /** 幻影剑的冷白蓝（1.7.10 默认 0x3333FF，四角星更适合偏白）。 */
+    public static final int COLOR_PHANTOM = 0xA8D8FF;
 
     private static final SpecialAttackBase[] LIST = new SpecialAttackBase[]{
             new SlashDimension(),
@@ -220,21 +224,24 @@ public final class SpecialAttacks {
             EntityLivingBase target = SAUtil.findTarget(player, 20.0D);
             World world = player.worldObj;
             if (target == null) {
-                for (int i = 0; i < 3; ++i) {
-                    SAUtil.driveFromPlayer(player, damage * 0.6F, false, 90.0F + 15.0F * (float) i, 0.6F, 20,
-                            COLOR_DRIVE);
+                Vec3 look = player.getLookVec();
+                double bx = player.posX + (look == null ? 0.0D : look.xCoord * 1.5D);
+                double by = player.posY + (double) player.getEyeHeight() - 0.2D;
+                double bz = player.posZ + (look == null ? 0.0D : look.zCoord * 1.5D);
+                for (int i = 0; i < 5; ++i) {
+                    EntityPhantomSword.spawn(world, player, bx, by, bz,
+                            (world.rand.nextDouble() - 0.5D) * 0.08D + (look == null ? 0.0D : look.xCoord * 0.9D),
+                            (world.rand.nextDouble() - 0.5D) * 0.08D + (look == null ? 0.0D : look.yCoord * 0.9D),
+                            (world.rand.nextDouble() - 0.5D) * 0.08D + (look == null ? 0.0D : look.zCoord * 0.9D),
+                            damage * 0.6F, COLOR_PHANTOM, 20, world.rand.nextFloat() * 360.0F);
                 }
                 return;
             }
             SAUtil.hurt(player, target, damage, false);
             SAUtil.particles(world, EnumParticle.crit, target.posX, target.posY + 1.0D, target.posZ, 12, 1.2D);
-            Random rand = world.rand;
+            // 1.7.10：EntityBlisteringSwords —— 从天上落下细长四角星形状的幻影剑
             for (int i = 0; i < 6; ++i) {
-                double x = target.posX + (rand.nextDouble() - 0.5D) * 3.0D;
-                double z = target.posZ + (rand.nextDouble() - 0.5D) * 3.0D;
-                com.slashblade.mite.entity.EntityDrive.spawnAt(world, player, x,
-                        target.posY + 3.5D + (double) i * 0.4D, z, 0.0F, 90.0F,
-                        damage * 0.4F, false, 0.0F, 0.5F, 30, COLOR_DRIVE);
+                EntityPhantomSword.dropOn(world, player, target, damage * 0.45F, COLOR_PHANTOM);
             }
         }
     }
@@ -353,10 +360,9 @@ public final class SpecialAttacks {
 
         private void spawnRift(EntityPlayer player, double x, double y, double z, float damage) {
             SAUtil.particles(player.worldObj, EnumParticle.portal_nether, x, y, z, 20, 1.0D);
-            com.slashblade.mite.entity.EntityDrive rift = com.slashblade.mite.entity.EntityDrive.spawnAt(
-                    player.worldObj, player, x, y, z, player.rotationYaw, 0.0F,
-                    damage, true, 90.0F, 0.0F, 10, COLOR_DIMENSION);
-            rift.setSlashDimension(true);
+            SAUtil.sound(player, "mob.endermen.portal", 0.6F, 0.8F);
+            // 1.7.10：EntitySlashDimension —— 黑洞球体 + 5 条旋臂 + 把周围生物吸向中心
+            EntitySlashDimension.spawn(player.worldObj, player, x, y, z, damage, 12);
         }
     }
 }

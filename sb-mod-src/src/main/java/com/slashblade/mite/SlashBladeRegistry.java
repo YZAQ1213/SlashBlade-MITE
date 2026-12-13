@@ -7,6 +7,8 @@ import com.slashblade.mite.client.BladeStandRenderer;
 import com.slashblade.mite.client.RenderDrive;
 import com.slashblade.mite.client.RenderStuckBlade;
 import com.slashblade.mite.entity.EntityDrive;
+import com.slashblade.mite.entity.EntityPhantomSword;
+import com.slashblade.mite.entity.EntitySlashDimension;
 import com.slashblade.mite.entity.EntityStuckBlade;
 import net.minecraft.Block;
 import net.minecraft.CreativeTabs;
@@ -238,6 +240,8 @@ public class SlashBladeRegistry {
     public void onEntityRegister(EntityRegisterEvent event) {
         event.register(EntityDrive.class, SlashBladeMiteMod.MOD_ID, "drive", 1201);
         event.register(EntityStuckBlade.class, SlashBladeMiteMod.MOD_ID, "stuck_blade", 1202);
+        event.register(EntitySlashDimension.class, SlashBladeMiteMod.MOD_ID, "slash_dimension", 1203);
+        event.register(EntityPhantomSword.class, SlashBladeMiteMod.MOD_ID, "phantom_sword", 1204);
     }
 
     @Subscribe
