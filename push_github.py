@@ -101,6 +101,9 @@ def push(dry=False, stable=None):
     commits = git("rev-list", "--reverse", "%s..%s" % (base, BRANCH)).split()
     if not commits:
         print("没有需要推送的提交")
+        if stable and not dry:
+            # 没有新提交时也允许把当前远端 head 冻结成稳定分支
+            make_stable_branch(head, stable, tok, dry)
         return 0
 
     parent_remote = head

@@ -11,8 +11,14 @@
 - 所以推送走 `python push_github.py`：用 Git Data API（blobs → trees → commits → 更新 ref），
   保留提交原文与作者时间。它会读 `.github_token`（**已在 .gitignore，不入库**）或 `GITHUB_TOKEN`。
 - 不要用 `git push`，会卡 20 秒后失败。
-- **约定：每编译出一个版本就提交一次并推送**（用户 2026-12-13 要求）。已接进 `build_sbmod.py` 的 `publish()`：
+- **约定 1：每编译出一个版本就提交一次并推送**（用户 2026-12-13 要求）。已接进 `build_sbmod.py` 的 `publish()`：
   编译成功 → `git add -A` → 有改动才 commit（"构建版本 YYYY-MM-DD HH:MM"）→ 调 push_github.py。
+- **约定 2：验证过能进游戏、功能正常的版本，冻结成独立分支 `stable-<版本号>`**（用户 2026-12-13 要求）。
+  版本号写在仓库根 `VERSION`；构建时加 `--stable` 就会推完 main 之后顺手建/更新 `stable-<VERSION>` 分支：
+  ```bash
+  python build_sbmod.py --stable 0.2.0   # 也可以用 python push_github.py --stable 0.2.0 单独建分支
+  ```
+  `stable-*` 分支只增不改（force 更新同名分支除外），回退时 `git fetch` 后 checkout 对应分支即可。
 - `.gitignore` 里 `*.png` 曾把模组全部贴图挡在库外，已加 `!sb-mod-src/src/main/resources/**/*.png` 等放行。
 
 ## 构建 / 运行
