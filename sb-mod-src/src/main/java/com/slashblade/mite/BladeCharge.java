@@ -127,6 +127,14 @@ public final class BladeCharge {
         double[] p = scabbard(player);
         SAUtil.particles(world, EnumParticle.enchantmenttable, p[0], p[1], p[2], 14, 0.3D);
         SAUtil.particles(world, EnumParticle.crit, p[0], p[1], p[2], 6, 0.18D);
+        // 第一人称时鞘口在视野下方、容易被刀挡住，再在视线前方补一簇，保证“松手前必看得见”
+        double fx = player.posX + (player.posY > 0 ? 0 : 0);
+        double dx = -Math.sin(Math.toRadians(player.rotationYaw)) * 1.15D;
+        double dz = Math.cos(Math.toRadians(player.rotationYaw)) * 1.15D;
+        SAUtil.particles(world, EnumParticle.enchantmenttable, player.posX + dx, player.posY + 1.45D,
+                player.posZ + dz, 10, 0.35D);
+        SAUtil.particles(world, EnumParticle.flame, player.posX + dx, player.posY + 1.35D,
+                player.posZ + dz, 4, 0.12D);
         SAUtil.sound(player, "random.orb", 0.8F, 0.55F);
         SAUtil.sound(player, "random.click", 0.6F, 1.6F);
     }
