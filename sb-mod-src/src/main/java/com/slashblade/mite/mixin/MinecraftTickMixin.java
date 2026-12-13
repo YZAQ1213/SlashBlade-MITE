@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MinecraftTickMixin {
     private static boolean slashblade$tfTested;
     private static int slashblade$tfTestPhase;
+    private static int slashblade$tfTestWait;
 
     @Inject(method = "runTick", at = @At("TAIL"))
     private void slashblade$chargeTick(CallbackInfo ci) {
@@ -38,7 +39,8 @@ public abstract class MinecraftTickMixin {
                     int id = Integer.parseInt(tfTest);
                     sp.travelToDimension(id);
                     System.out.println("[tftest] phase1 travelToDimension(" + id + ") requested");
-                } else if (slashblade$tfTestPhase == 1 && sp.dimension == Integer.parseInt(tfTest)) {
+                } else if (slashblade$tfTestPhase == 1 && sp.dimension == Integer.parseInt(tfTest)
+                        && ++slashblade$tfTestWait > 200) {
                     slashblade$tfTestPhase = 2;
                     sp.travelToDimension(0);
                     System.out.println("[tftest] phase2 travelToDimension(0) from dim=" + sp.dimension);
