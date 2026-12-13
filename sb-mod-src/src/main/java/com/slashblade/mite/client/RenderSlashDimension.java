@@ -23,6 +23,7 @@ public class RenderSlashDimension extends Render {
     private static final org.apache.logging.log4j.Logger LOGGER =
             org.apache.logging.log4j.LogManager.getLogger("slashblade");
     private static boolean DEBUGGED;
+    private static final boolean TINT_DEBUG = Boolean.getBoolean("slashblade.dim.tint");
     private static ObjModel model;
     private static ResourceLocation texture;
 
@@ -83,6 +84,22 @@ public class RenderSlashDimension extends Render {
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
 
         setColor(baseColor);
+        if (TINT_DEBUG) {
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            GL11.glDisable(GL11.GL_BLEND);
+            GL11.glColor4f(1.0F, 0.0F, 1.0F, 1.0F);
+            GL11.glPushMatrix();
+            for (int i = 0; i < 5; ++i) {
+                GL11.glScaled(0.95D, 0.95D, 0.95D);
+                m.renderPart("base");
+            }
+            GL11.glPopMatrix();
+            GL11.glEnable(GL11.GL_TEXTURE_2D);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glPopAttrib();
+            GL11.glPopMatrix();
+            return;
+        }
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         GL14.glBlendEquation(GL14.GL_FUNC_REVERSE_SUBTRACT);
 
