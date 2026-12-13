@@ -160,6 +160,25 @@ public final class SAUtil {
         }
     }
 
+    /**
+     * 定点粒子：位置和 `particles()` 一样随机撒开，但**几乎不带垂直速度**。
+     *
+     * <p>`particles()` 的 y 速度恒为正（0..0.2），烟花尾迹这类会持续上升的粒子
+     * 放出去一两秒就飘到头顶上方了；刀镡位置的特效要用这个版本才不会跑位。
+     */
+    public static void particlesStill(World world, EnumParticle particle, double x, double y, double z,
+                                      int count, double spread) {
+        for (int i = 0; i < count; ++i) {
+            world.spawnParticle(particle,
+                    x + (world.rand.nextDouble() - 0.5D) * spread,
+                    y + (world.rand.nextDouble() - 0.5D) * spread,
+                    z + (world.rand.nextDouble() - 0.5D) * spread,
+                    (world.rand.nextDouble() - 0.5D) * 0.04D,
+                    (world.rand.nextDouble() - 0.5D) * 0.02D,
+                    (world.rand.nextDouble() - 0.5D) * 0.04D);
+        }
+    }
+
     /** 从玩家眼睛位置朝视线方向发射一道剑气。 */
     public static EntityDrive driveFromPlayer(EntityPlayer player, float damage, boolean multiHit,
                                               float roll, float speed, int life, int color) {

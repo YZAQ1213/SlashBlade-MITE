@@ -27,6 +27,8 @@ public final class BladeStyle {
     private static final int COOL_MAX = 30;
     /** 1.6.2 StylishRankRenderer:81，字母常显 20*3 tick。 */
     public static final int TEXT_SHOW_TICKS = 60;
+    /** 1.7.10 StylishRankRenderer:107，整块 HUD 只在最后一次加点后 120 tick 内画。 */
+    public static final int BAR_SHOW_TICKS = 120;
 
     /** 1.6.2 AttackTypes（:30-65）：招式带来的风格点数权重。 */
     public enum AttackType {
@@ -120,14 +122,29 @@ public final class BladeStyle {
         return (rankPoint(player) % RANK_RANGE) / (float) RANK_RANGE;
     }
 
-    /** 1.6.2 StylishRankRenderer:80-82：刚加过点才显示字母。 */
+    /** 1.7.10 StylishRankRenderer:99-101：加过点后 60 tick 内显示等级字母。 */
     public static boolean showRankText(EntityPlayer player) {
+        return recentlyActive(player, TEXT_SHOW_TICKS);
+    }
+
+    /**
+     * 1.7.10 StylishRankRenderer:107：整块 HUD（字母 + 进度条）只在最后一次加点后
+     * 120 tick（6 秒）内显示，之后再打架才重新出现——否则会像没有源头的幽灵 UI 一样常驻。
+     */
+    public static boolean showRankBar(EntityPlayer player) {
+        return recentlyActive(player, BAR_SHOW_TICKS);
+    }
+
+    private static boolean recentlyActive(EntityPlayer player, int window) {
         if (player == null) {
             return false;
         }
-        // 原版是加风格点后 60 tick 内显示；这里改成只要等级还存在就一直显示，
-        // 否则蓝条还在缓慢衰减、字母已经消失，看不出当前连击等级。
-        return rank(player) > 0;
+        State state = player.getEntityName() == null ? null : STATES.get(player.getEntityName());
+        if (state == null || state.lastUpdate <= 0L) {
+            return false;
+        }
+        long now = player.worldObj.getTotalWorldTime();
+        return rank(player) > 0 && now < state.lastUpdate + window;
     }
 
     /* ----------------------------------------------------------- 加点与减点 */

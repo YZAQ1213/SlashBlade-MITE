@@ -105,7 +105,7 @@ public final class BladeCharge {
         }
     }
 
-    /** 刀镡（护手）坐标：身体前方 0.55 格、右手侧 0.30 格、离脚 1.20 格。 */
+    /** 刀镡（护手）坐标：身体前方 0.45 格、右手侧 0.28 格、离脚 1.02 格（腰/手高度，不再偏到头顶）。 */
     private static double[] tsuba(EntityPlayer player) {
         double yaw = Math.toRadians(player.rotationYaw);
         double fx = -Math.sin(yaw);
@@ -113,15 +113,15 @@ public final class BladeCharge {
         double rx = Math.cos(yaw);
         double rz = Math.sin(yaw);
         return new double[]{
-                player.posX + fx * 0.55D + rx * 0.30D,
-                player.posY + 1.20D,
-                player.posZ + fz * 0.55D + rz * 0.30D
+                player.posX + fx * 0.45D + rx * 0.28D,
+                player.posY + 1.02D,
+                player.posZ + fz * 0.45D + rz * 0.28D
         };
     }
 
     private static void glow(EntityPlayer player, int count, double spread) {
         double[] p = tsuba(player);
-        SAUtil.particles(player.worldObj, EnumParticle.fireworkSpark, p[0], p[1], p[2], count, spread);
+        SAUtil.particlesStill(player.worldObj, EnumParticle.fireworkSpark, p[0], p[1], p[2], count, spread);
     }
 
     /**
@@ -131,7 +131,7 @@ public final class BladeCharge {
     private static void readyEffect(EntityPlayer player) {
         World world = player.worldObj;
         double[] p = tsuba(player);
-        SAUtil.particles(world, EnumParticle.fireworkSpark, p[0], p[1], p[2], 5, 0.10D);
+        SAUtil.particlesStill(world, EnumParticle.fireworkSpark, p[0], p[1], p[2], 5, 0.10D);
         SAUtil.sound(player, "random.orb", 0.8F, 0.55F);
         SAUtil.sound(player, "random.click", 0.6F, 1.6F);
     }

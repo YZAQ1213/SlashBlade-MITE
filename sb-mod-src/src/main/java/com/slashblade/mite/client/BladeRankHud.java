@@ -26,7 +26,9 @@ public final class BladeRankHud {
         }
         EntityPlayer player = mc.thePlayer;
         int rank = BladeStyle.rank(player);
-        if (rank <= 0) {
+        if (rank <= 0 || !BladeStyle.showRankBar(player)) {
+            // 1.7.10 原版是「最后一次加点后 120 tick」才画，之后自动隐藏；
+            // 早先写成了「等级还在就一直画」，于是不打怪也会悬空挂着一个 B 和半格条。
             return;
         }
         try {
