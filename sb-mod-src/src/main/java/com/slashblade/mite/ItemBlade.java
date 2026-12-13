@@ -255,6 +255,10 @@ public class ItemBlade extends ItemSword {
         if (stack == null) {
             return;
         }
+        // Item 的构造器里会回调 getSubItems -> 这里，此时字段还没赋值（super 还没返回）
+        if (this.defaultEnchants == null && !this.defaultEnchanted) {
+            return;
+        }
         NBTTagCompound tag = stack.getTagCompound();
         if (tag != null && tag.getBoolean(KEY_DEFAULT_NBT)) {
             return;
@@ -266,7 +270,8 @@ public class ItemBlade extends ItemSword {
             }
             tag.setBoolean(BladeSwordType.KEY_ENCHANTED, true);
         }
-        int n = Math.min(this.defaultEnchants.length, this.defaultEnchantLevels.length);
+        int n = this.defaultEnchants == null || this.defaultEnchantLevels == null ? 0
+                : Math.min(this.defaultEnchants.length, this.defaultEnchantLevels.length);
         for (int i = 0; i < n; ++i) {
             if (this.defaultEnchants[i] != null && this.defaultEnchantLevels[i] > 0) {
                 stack.addEnchantment(this.defaultEnchants[i], this.defaultEnchantLevels[i]);
