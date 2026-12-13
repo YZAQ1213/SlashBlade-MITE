@@ -23,11 +23,15 @@ public abstract class MinecraftTickMixin {
 
     @Inject(method = "runTick", at = @At("TAIL"))
     private void slashblade$chargeTick(CallbackInfo ci) {
-        if ((++slashblade$n % 40) == 0) {
-            com.slashblade.mite.SlashBladeMiteMod.LOGGER.info("[slashblade-dbg] runTick n={} screen={} player={} charging={}",
-                    slashblade$n, ((Minecraft) (Object) this).currentScreen,
-                    ((Minecraft) (Object) this).thePlayer != null,
-                    ((Minecraft) (Object) this).thePlayer != null && com.slashblade.mite.BladeCharge.isCharging(((Minecraft) (Object) this).thePlayer));
+        if ((++slashblade$n % 20) == 0) {
+            Minecraft mc0 = (Minecraft) (Object) this;
+            EntityPlayer p0 = mc0.thePlayer;
+            ItemStack st0 = p0 == null ? null : p0.getHeldItemStack();
+            com.slashblade.mite.SlashBladeMiteMod.LOGGER.info("[slashblade-dbg] runTick n=" + slashblade$n
+                    + " screen=" + (mc0.currentScreen == null ? "null" : mc0.currentScreen.getClass().getSimpleName())
+                    + " held=" + (st0 == null ? "null" : st0.getItem().getClass().getName())
+                    + " isBlade=" + (st0 != null && st0.getItem() instanceof ItemBlade)
+                    + " charging=" + (p0 != null && com.slashblade.mite.BladeCharge.isCharging(p0)));
         }
         Minecraft mc = (Minecraft) (Object) this;
         if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) {
