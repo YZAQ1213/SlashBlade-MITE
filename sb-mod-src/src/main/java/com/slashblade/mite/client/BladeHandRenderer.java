@@ -32,8 +32,6 @@ public final class BladeHandRenderer {
     /** 满蓄力提示火花只闪这么多 tick（用户要求：闪一下即可）。 */
     private static final int SPARK_FLASH_TICKS = 5;
 
-    /** 临时调试：记录第一人称是否被调用、蓄力/招式状态。 */
-    private static boolean DEBUG_FP = true;
 
     /** 火花簇在模型空间的中心：刀镡交界处（刀身沿 -X 延伸，所以往 -X 偏）。 */
     private static final double SPARK_X = -8.0D;
@@ -268,10 +266,20 @@ public final class BladeHandRenderer {
      * 在 hip 矩阵里画刀：有招式就“刀身挥出（带残影）+ 刀鞘留腰”，没有就整把收在鞘里。
      */
     private static void drawWithCombo(ItemBlade item, ItemStack stack, EntityLivingBase holder, float partialTicks) {
+        drawWithCombo(item, stack, holder, partialTicks, false);
+    }
+
+    /**
+     * @param firstPerson 第一人称时忽略招式变换：那个变换是为实体身体空间写的，
+     *                    放进摄像机空间会把刀甩到几十格外（画面上只剩远处一颗小刀）。
+     *                    蓄力火花画在刀鞘的刀镡上，所以只有走 hip 姿态才看得见。
+     */
+    private static void drawWithCombo(ItemBlade item, ItemStack stack, EntityLivingBase holder, float partialTicks,
+                                      boolean firstPerson) {
         if (DEMO) {
             BladeCombo.demo(stack, holder);
         }
-        BladeCombo.Seq combo = BladeCombo.getCombo(stack);
+        BladeCombo.Seq combo = firstPerson ? BladeCombo.Seq.None : BladeCombo.getCombo(stack);
         if (combo == BladeCombo.Seq.None) {
             GL11.glPushMatrix();
             partTransform();
@@ -455,11 +463,6 @@ public final class BladeHandRenderer {
             return;
         }
         ItemBlade item = (ItemBlade) held.getItem();
-        if (DEBUG_FP && (player.ticksExisted % 4) == 0) {
-            org.apache.logging.log4j.LogManager.getLogger("slashblade-fp").info("[fp] ticks="
-                    + BladeCharge.ticks(player) + " combo=" + BladeCombo.getCombo(held)
-                    + " held=" + held.getItem().getClass().getSimpleName());
-        }
         report(item, true);
         // 第一人称与 vanilla 手部一致：满亮度（240,240 是 lightmap 的最大坐标）
         setup(240.0F, 240.0F);
@@ -473,7 +476,7 @@ public final class BladeHandRenderer {
         GL11.glRotatef(-25.0F, 0.9F, 0.1F, 0.0F);
         GL11.glScalef(1.2F, 1.0F, 1.0F);
         hipTransform();
-        drawWithCombo(item, held, player, partialTicks);
+        drawWithCombo(item, held, player, partialTicks, true);
         restore();
     }
 
